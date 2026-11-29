@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { Parsed } from '../voice/parser/intent';
+import type { Expense } from '../types';
 
-export type Tab = 'today' | 'calendar' | 'tasks' | 'history' | 'settings';
+export type Tab = 'home' | 'today' | 'calendar' | 'tasks' | 'budget' | 'history' | 'settings' | 'developer' | 'more';
 
 export interface Toast {
   id: number;
@@ -26,7 +27,10 @@ interface UIState {
   listening: boolean;
   transcript: string;
   preview: (Parsed & { logId: string; source: 'voice' | 'typed' }) | null;
-  answer: { title: string; text: string } | null;
+  moneyPreview: (Omit<Expense, 'id' | 'createdAt'> & { logId: string }) | null;
+  /** expense open in the edit sheet */
+  sheetExpense: string | null;
+  answer: { title: string; text: string; lines?: readonly (readonly [string, string])[] } | null;
   confirm: Confirm | null;
   toast: Toast | null;
   sheetItem: { id: string; day?: string } | null;
@@ -42,7 +46,9 @@ interface UIState {
 }
 
 export const useUI = create<UIState>((set) => ({
-  tab: 'today',
+  tab: 'home',
+  moneyPreview: null,
+  sheetExpense: null,
   listening: false,
   transcript: '',
   preview: null,

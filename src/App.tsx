@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarDays, Home, History as HistoryIcon, ListTodo, Settings as SettingsIcon } from 'lucide-react';
+import { CalendarClock, CalendarDays, Code2, Home as HomeIcon, History as HistoryIcon, ListTodo, MoreHorizontal, Settings as SettingsIcon, Wallet } from 'lucide-react';
 import { useData } from './store/store';
 import { useUI, type Tab } from './store/ui';
 import { useReminderEngine } from './app/engine';
@@ -10,19 +10,66 @@ import { Calendar } from './screens/Calendar';
 import { Tasks } from './screens/Tasks';
 import { History } from './screens/History';
 import { Settings } from './screens/Settings';
+import { Home } from './screens/Home';
+import { Budget } from './screens/Budget';
+import { Developer } from './screens/Developer';
+import { More } from './screens/More';
+import { Splash } from './screens/Splash';
+import { MoneyPreview, ExpenseSheet } from './components/MoneySheets';
 import { Onboarding } from './screens/Onboarding';
 import { CommandDock } from './components/CommandDock';
 import { PreviewCard } from './components/PreviewCard';
 import { ItemSheet } from './components/ItemSheet';
 import { AlertStack, ConfirmDialog, ToastHost } from './components/Overlays';
 
-const TABS: { id: Tab; label: string; icon: typeof Home }[] = [
-  { id: 'today', label: 'Today', icon: Home },
+/** Side rail (tablet/desktop) shows everything. */
+const TABS: { id: Tab; label: string; icon: typeof HomeIcon }[] = [
+  { id: 'home', label: 'Home', icon: HomeIcon },
+  { id: 'today', label: 'Today', icon: CalendarClock },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
   { id: 'tasks', label: 'Tasks', icon: ListTodo },
+  { id: 'budget', label: 'Budget', icon: Wallet },
   { id: 'history', label: 'History', icon: HistoryIcon },
-  { id: 'settings', label: 'Settings', icon: SettingsIcon }
+  { id: 'settings', label: 'Settings', icon: SettingsIcon },
+  { id: 'developer', label: 'Developer', icon: Code2 }
 ];
+/** Bottom bar on phones: five targets, the rest live under More. */
+const BOTTOM: { id: Tab; label: string; icon: typeof HomeIcon }[] = [
+  { id: 'home', label: 'Home', icon: HomeIcon },
+  { id: 'today', label: 'Today', icon: CalendarClock },
+  { id: 'tasks', label: 'Tasks', icon: ListTodo },
+  { id: 'budget', label: 'Budget', icon: Wallet },
+  { id: 'more', label: 'More', icon: MoreHorizontal }
+];
+const IN_MORE: Tab[] = ['more', 'calendar', 'history', 'settings', 'developer'];
+
+/** Loading page: at least ~1.2 s on start, and again when asked from the Developer page. */
+function useSplash() {
+  const [state, setState] = useState<'show' | 'leaving' | 'gone'>('show');
+  useEffect(() => {
+    const run = () => {
+      setState('show');
+      const t1 = window.setTimeout(() => setState('leaving'), 1300);
+      const t2 = window.setTimeout(() => setState('gone'), 1700);
+      return () => {
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+      };
+    };
+    let cancel = run();
+    document.getElementById('boot')?.remove();
+    const again = () => {
+      cancel();
+      cancel = run();
+    };
+    window.addEventListener('paalala:splash', again);
+    return () => {
+      cancel();
+      window.removeEventListener('paalala:splash', again);
+    };
+  }, []);
+  return state;
+}
 
 function useTheme() {
   const theme = useData((s) => s.settings.theme);
@@ -43,12 +90,23 @@ export default function App() {
   const tab = useUI((s) => s.tab);
   const set = useUI((s) => s.set);
   const reduce = useReducedMotion();
+  const splash = useSplash();
 
   useEffect(() => {
     document.title = `${TABS.find((t) => t.id === tab)?.label ?? ''} · Paalala`;
   }, [tab]);
 
-  const screen = { today: <Today />, calendar: <Calendar />, tasks: <Tasks />, history: <History />, settings: <Settings /> }[tab];
+  const screen = {
+    home: <Home />,
+    today: <Today />,
+    calendar: <Calendar />,
+    tasks: <Tasks />,
+    budget: <Budget />,
+    history: <History />,
+    settings: <Settings />,
+    developer: <Developer />,
+    more: <More />
+  }[tab];
 
   return (
     <>
@@ -92,24 +150,30 @@ export default function App() {
                 <CommandDock />
               </div>
               <nav aria-label="Tabs" className="grid grid-cols-5 border-t border-line bg-surface md:hidden">
-                {TABS.map((t) => (
+                {BOTTOM.map((t) => {
+                  const active = tab === t.id || (t.id === 'more' && IN_MORE.includes(tab));
+                  return (
                   <button
                     key={t.id}
-                    aria-current={tab === t.id ? 'page' : undefined}
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => set({ tab: t.id })}
-                    className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${tab === t.id ? 'text-primary' : 'text-muted'}`}
+                    className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? 'text-primary' : 'text-muted'}`}
                   >
                     <t.icon size={22} aria-hidden />
                     {t.label}
                   </button>
-                ))}
+                  );
+                })}
               </nav>
             </div>
           </div>
         </div>
       )}
 
+      {splash !== 'gone' && <Splash leaving={splash === 'leaving'} />}
       <PreviewCard />
+      <MoneyPreview />
+      <ExpenseSheet />
       <ItemSheet />
       <ConfirmDialog />
       <AlertStack />

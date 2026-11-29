@@ -8,6 +8,7 @@ import { useUI } from '../store/ui';
 import { findMatches } from '../logic/match';
 import { occurrencesBetween, occurrencesOn, nextOccurrence } from '../logic/schedule';
 import { freeBlocksRange } from '../logic/freeTime';
+import { answerQuestion, handleMoney, saveMoneyPreview } from './answers';
 import { dayBriefing, freeTimeReply, savedReply, dayLabel, fmtTime, spokenWhen } from '../logic/format';
 
 export type PreviewState = NonNullable<ReturnType<typeof useUI.getState>['preview']>;
@@ -144,7 +145,22 @@ export function runCommand(raw: string, source: 'voice' | 'typed'): void {
     ui.set({ confirm: null });
   }
 
-  // 2. A preview is open
+  // 2a. A money preview is open
+  if (ui.moneyPreview) {
+    if (p.intent === 'confirm') {
+      log('Saved expense');
+      saveMoneyPreview();
+      return;
+    }
+    if (p.intent === 'deny') {
+      ui.set({ moneyPreview: null });
+      log('Discarded expense');
+      say(tl() ? 'Sige, hindi na-save.' : 'Okay, not saved.');
+      return;
+    }
+  }
+
+  // 2b. A preview is open
   if (ui.preview) {
     if (p.intent === 'confirm') {
       log('Saved preview');
@@ -165,9 +181,17 @@ export function runCommand(raw: string, source: 'voice' | 'typed'): void {
   }
 
   switch (p.intent) {
+    case 'question': {
+      log(answerQuestion(p.question!));
+      return;
+    }
+    case 'money': {
+      log(handleMoney(p.money!, source, logId));
+      return;
+    }
     case 'add': {
       log(summarize(p));
-      ui.set({ preview: { ...p, logId, source }, answer: null });
+      ui.set({ preview: { ...p, logId, source }, answer: null, moneyPreview: null });
       const when = p.type === 'task' ? p.due : p.start;
       if (source === 'voice')
         say(

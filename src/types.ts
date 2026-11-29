@@ -51,3 +51,26 @@ export interface Settings {
   voiceReplies: boolean;
   theme: 'system' | 'light' | 'dark';
 }
+
+export type MoneyKind = 'expense' | 'income';
+
+export interface Expense {
+  id: string;
+  kind: MoneyKind;
+  /** pesos */
+  amount: number;
+  category: string;
+  note: string;
+  /** ISO date-time it was spent */
+  date: string;
+  source: 'voice' | 'typed';
+  heard?: string;
+  createdAt: string;
+}
+
+export interface Budget {
+  /** a category id, or 'all' for the overall budget */
+  category: string;
+  amount: number;
+  period: 'week' | 'month';
+}

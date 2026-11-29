@@ -6,6 +6,8 @@ import { extractRepeat } from './repeat';
 import { extractTime, sensibleHour } from './tagalogTime';
 import { cleanTitle, restoreCase } from './title';
 import { Work, normalize } from './work';
+import { parseMoney, type MoneyParsed } from './money';
+import { parseQuestion, type Question } from './questions';
 
 export type Intent =
   | 'add'
@@ -16,6 +18,8 @@ export type Intent =
   | 'done'
   | 'confirm'
   | 'deny'
+  | 'money'
+  | 'question'
   | 'unknown';
 
 export interface Parsed {
@@ -41,6 +45,10 @@ export interface Parsed {
   time?: { h: number; m: number };
   /** For ask/free: how far to look */
   range?: { from: Date; to: Date };
+  /** Budget/expense commands */
+  money?: MoneyParsed;
+  /** how long / what's next / what time questions */
+  question?: Question;
 }
 
 export interface ParseOptions {
@@ -74,6 +82,14 @@ export function parse(input: string, opts: ParseOptions = {}): Parsed {
     return { ...base, intent: 'confirm' };
   if (/^(?:hindi|no|nope|huwag|wag|cancel|kanselahin|ayaw|mali|stop|never\s*mind)(?:\s+(?:na|po|muna|lang))*$/.test(text))
     return { ...base, intent: 'deny' };
+
+  // ── how long / what's next / what time / help ────────────────────
+  const question = parseQuestion(text, now);
+  if (question) return { ...base, intent: 'question', question };
+
+  // ── money: spending, income, budgets ─────────────────────────────
+  const money = parseMoney(text, input, now);
+  if (money) return { ...base, intent: 'money', money };
 
   // ── questions about the schedule ─────────────────────────────────
   if (/\b(kailan|when)\b.*\b(free|bakante|available|libre|wala\s+akong)\b|\bfree\s+time\b|\bmay\s+bakante\b/.test(text)) {

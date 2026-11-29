@@ -13,6 +13,11 @@
     <title>Paalala: Voice Scheduler</title>
   </head>
   <body>
+    <!-- Shown instantly while the app loads; React's loading page takes over. -->
+    <div id="boot" style="position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 80% at 50% 30%,#2E1F6B 0%,#120C2E 55%,#0B0820 100%);font-family:Lexend,system-ui,sans-serif;color:#fff">
+      <svg viewBox="0 0 128 128" width="128" height="128" aria-hidden="true" style="filter:drop-shadow(0 0 40px rgba(139,92,246,.7))"><defs><linearGradient id="bg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#6D28D9"/></linearGradient></defs><circle cx="64" cy="64" r="60" fill="url(#bg0)"/><rect x="51" y="30" width="26" height="44" rx="13" fill="#fff"/><path d="M40 62a24 24 0 0 0 48 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M64 86v12m-12 0h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+      <div style="margin-top:32px;font-size:34px;font-weight:600">Paalala</div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

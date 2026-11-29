@@ -31,6 +31,7 @@ export function normalize(input: string): string {
     .replace(/\b([ap])\.\s?m\.?/g, '$1m')
     .replace(/(\d)\s*n\.?n\.?\b/g, '$1')
     .replace(/[!?;"()]/g, ' ')
+    .replace(/(\d),(?=\d{3}\b)/g, '$1')
     .replace(/,/g, ' , ')
     .replace(/(\D)\.(\s|$)/g, '$1 ')
     .replace(/\s+/g, ' ')

@@ -52,6 +52,8 @@ export function Settings() {
   const settings = useData((s) => s.settings);
   const items = useData((s) => s.items);
   const logs = useData((s) => s.logs);
+  const expenses = useData((s) => s.expenses);
+  const budgets = useData((s) => s.budgets);
   const { updateSettings, importData, resetAll } = useData.getState();
   const ui = useUI();
   const file = useRef<HTMLInputElement>(null);
@@ -148,13 +150,13 @@ export function Settings() {
             <FileDown size={16} /> .ics
           </button>
         </Row>
-        <Row label="Download backup" hint="All items, history and settings as JSON.">
+        <Row label="Download backup" hint="All items, expenses, budgets, history and settings as JSON.">
           <button
             className="btn-soft"
             onClick={() =>
               downloadFile(
                 `paalala-backup-${format(new Date(), 'yyyy-MM-dd')}.json`,
-                JSON.stringify({ app: 'paalala', version: DATA_VERSION, exportedAt: new Date().toISOString(), items, logs, settings }, null, 2),
+                JSON.stringify({ app: 'paalala', version: DATA_VERSION, exportedAt: new Date().toISOString(), items, expenses, budgets, logs, settings }, null, 2),
                 'application/json'
               )
             }
@@ -221,7 +223,7 @@ export function Settings() {
       >
         <Trash2 size={16} /> Erase everything
       </button>
-      <p className="text-center text-[12px] text-muted">Paalala v1.0 · data v{DATA_VERSION}</p>
+      <button className="btn-ghost mx-auto block text-[13px] text-muted" onClick={() => ui.set({ tab: 'developer' })}>Paalala v2.0 · data v{DATA_VERSION} · Developer page</button>
     </div>
   );
 }

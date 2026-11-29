@@ -13,9 +13,20 @@
 | **Download, one file** (double-click to open) | [paalala.html](https://github.com/Kenaya22/Paalala-Voice-Scheduler/releases/download/latest/paalala.html) |
 | **Download, full web build** | [paalala-app.zip](https://github.com/Kenaya22/Paalala-Voice-Scheduler/releases/download/latest/paalala-app.zip) |
 
-The live link starts working after GitHub Pages is switched on once: **Settings → Pages → Build and deployment → Source: GitHub Actions**, then re-run the *Test, build & deploy* workflow (Actions tab). Every push after that updates the site and the download files automatically.
+The live link needs GitHub Pages set to the workflow once: **Settings → Pages → Build and deployment → Source: “GitHub Actions”**. Don't use “Deploy from a branch”, because that publishes the raw source files and shows a blank page. Then re-run the *Test, build & deploy* workflow (Actions tab). Every push after that updates the site and the download files automatically.
 
 On a phone, open the live link in Chrome and choose **Add to Home screen** so Paalala works like an app and works offline.
+
+## New in v2.0
+
+- **Budget by voice.** Say “Gumastos ako ng 250 sa lunch”, “Spent 1,500 on groceries” or “Natanggap ko ang sweldo 25,000”. It previews before saving, and amounts can be ₱1,500, 1.5k, 500 pesos or “isang libo’t limang daan”.
+- **Budgets.** Say “Budget ko sa pagkain 5000”, then ask “Magkano natitira sa budget ko?”. It tells you how much is left and how much per day. Bars turn amber at 80% and red when you go over.
+- **Ask anything.** “Gaano katagal pa bago meeting?”, “Ilang araw pa bago Pasko?”, “Ano susunod ko?”, “Gaano katagal ang meeting?”, “Anong oras na?”, and “Help” for the list of commands.
+- **New pages.** A **Loading** page (glowing mic on an indigo night), a **Home** page (mic hero, quick questions, what's next, monthly spending) and a **Developer** page (about the developer, a parser playground, a device check, sample data and the command reference).
+- **Phone navigation.** Home · Today · Tasks · Budget · More (Calendar, History, Settings, Developer).
+- Plan and kickoff prompt: [`docs/Paalala_Next_Phases_Plan.pdf`](docs/Paalala_Next_Phases_Plan.pdf) · [`docs/KICKOFF_PROMPT.md`](docs/KICKOFF_PROMPT.md).
+
+To put your own name on the Developer page, edit `src/config.ts`.
 
 ## What it does
 
@@ -38,7 +49,7 @@ Browsers can only ring while Paalala is open or running in the background. Insta
 ```bash
 npm install
 npm run dev        # local dev server
-npm test           # 200+ unit tests (Taglish parser with 170+ sentences, repeats, reminders, free time, .ics)
+npm test           # 295 unit tests (Taglish schedule, money and question parsers; repeats, reminders, budget, free time, .ics)
 npm run build      # production build → dist/
 npm run package    # dist/ + single-file dist-single/paalala.html + paalala-app.zip
 ```
@@ -47,11 +58,11 @@ Stack: Vite + React + TypeScript, Tailwind CSS with CSS-variable design tokens, 
 
 ```
 src/
-  voice/      recognizer.ts, speak.ts, parser/ (intent, tagalogTime, dates, repeat, title, numbers)
-  logic/      schedule.ts, repeat.ts, freeTime.ts, reminders.ts, ics.ts, format.ts, match.ts
-  app/        commands.ts (voice/typed command flow), engine.ts (reminders + briefing), hooks.ts
+  voice/      recognizer.ts, speak.ts, parser/ (intent, tagalogTime, dates, repeat, title, numbers, money, questions)
+  logic/      schedule.ts, repeat.ts, freeTime.ts, reminders.ts, budget.ts, ics.ts, format.ts, match.ts
+  app/        commands.ts (command flow), answers.ts (questions + money), engine.ts (reminders), hooks.ts
   components/ MicButton, PreviewCard, Timeline, ItemRow, WeekStrip, BottomSheet, ItemSheet, ItemForm, …
-  screens/    Onboarding, Today, Calendar, Tasks, History, Settings
+  screens/    Splash (loading), Onboarding, Home, Today, Calendar, Tasks, Budget, History, Settings, Developer, More
   sw.ts       service worker (offline + notification buttons)
   styles/tokens.css
 ```
@@ -65,3 +76,6 @@ src/
 | 3. Calendar | Calendar and Tasks tabs, repeat rules, edit/move/cancel by voice | v0.3 |
 | 4. Reminders | Notifications, snooze, quiet hours, morning briefing, .ics export | v0.4 |
 | 5. Polish | Free-time finder, dark mode, onboarding, PWA | v1.0 |
+| 6. Budget | Money parser, expense preview, budgets, Budget tab | v1.5 |
+| 7. Ask anything | How long until, countdown, duration, what's next, time/date, help | v1.8 |
+| 8. Pages | Loading page, Home page, Developer page, More menu | v2.0 |

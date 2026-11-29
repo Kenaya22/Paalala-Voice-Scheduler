@@ -9,6 +9,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
  */
 export default defineConfig({
   base: './',
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     viteSingleFile(),

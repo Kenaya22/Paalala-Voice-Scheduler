@@ -4,7 +4,7 @@ import { AlarmClock, Check, Undo2, Volume2, X } from 'lucide-react';
 import { useData } from '../store/store';
 import { useUI } from '../store/ui';
 import { markDoneFromAlert, snooze } from '../app/engine';
-import { say } from '../app/commands';
+import { runCommand, say } from '../app/commands';
 import type { SnoozeChoice } from '../logic/reminders';
 
 export function ToastHost() {
@@ -161,6 +161,7 @@ export function AnswerCard() {
             <div className="flex-1">
               <h3 className="text-[13px] font-medium text-muted">{answer.title}</h3>
               <p className="text-[16px] leading-relaxed">{answer.text}</p>
+
             </div>
             <div className="flex">
               <button className="btn-ghost px-0" aria-label="Read again" onClick={() => say(answer.text)}>
@@ -171,6 +172,18 @@ export function AnswerCard() {
               </button>
             </div>
           </div>
+          {answer.lines && (
+                <ul className="mt-3 divide-y divide-line border-t border-line">
+                  {answer.lines.map(([k, v]) => (
+                    <li key={k} className="flex flex-wrap items-baseline justify-between gap-x-3 py-1.5">
+                      <span className="text-[13px] text-muted">{k}</span>
+                      <button className="text-left text-[14px] text-primary hover:underline" onClick={() => runCommand(v, 'typed')}>
+                        “{v}”
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
         </motion.section>
       )}
     </AnimatePresence>

@@ -100,3 +100,23 @@ export function freeTimeReply(days: { day: Date; blocks: Block[] }[], lang: Lang
   });
   return (lang === 'fil-PH' ? 'Free ka: ' : 'You are free ') + parts.join('; ') + '.';
 }
+
+/** "1 araw at 5 oras" / "1 day and 5 hours" / "25 minuto" */
+export function durationText(ms: number, lang: Lang): string {
+  const tl = lang === 'fil-PH';
+  let mins = Math.max(0, Math.round(ms / 60000));
+  const d = Math.floor(mins / 1440);
+  mins -= d * 1440;
+  const h = Math.floor(mins / 60);
+  const m = mins - h * 60;
+  const parts: string[] = [];
+  if (d) parts.push(tl ? `${d} araw` : `${d} day${d === 1 ? '' : 's'}`);
+  if (h) parts.push(tl ? `${h} oras` : `${h} hour${h === 1 ? '' : 's'}`);
+  if (m && d === 0) parts.push(tl ? `${m} minuto` : `${m} minute${m === 1 ? '' : 's'}`);
+  if (!parts.length) return tl ? 'wala pang isang minuto' : 'less than a minute';
+  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} ${tl ? 'at' : 'and'} ${parts[parts.length - 1]}`;
+}
+
+export function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
