@@ -1,0 +1,73 @@
+/* Gabi Calm design tokens. Colors are RGB triplets so Tailwind can add opacity. */
+:root {
+  --bg: 245 243 255; /* #F5F3FF */
+  --surface: 255 255 255; /* #FFFFFF */
+  --surface-2: 237 233 254; /* lavender tint */
+  --primary: 124 58 237; /* #7C3AED */
+  --on-primary: 255 255 255;
+  --event: 139 92 246; /* #8B5CF6 */
+  --reminder: 245 158 11; /* #F59E0B */
+  --task: 13 148 136; /* #0D9488 */
+  --now: 225 29 72; /* #E11D48 */
+  --event-ink: 109 40 217; /* text-safe versions of the type colors */
+  --reminder-ink: 180 83 9;
+  --task-ink: 15 118 110;
+  --text: 30 27 75; /* #1E1B4B */
+  --muted: 92 98 112; /* #6B7280 darkened slightly for 4.5:1 on lavender */
+  --line: 221 214 254;
+
+  --font: 'Lexend', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-card: 18px;
+  --radius-sheet: 28px;
+  --shadow-card: 0 1px 2px rgb(30 27 75 / 0.06), 0 4px 16px rgb(124 58 237 / 0.06);
+  --shadow-sheet: 0 -8px 40px rgb(30 27 75 / 0.18);
+  --shadow-glow: 0 0 0 6px rgb(124 58 237 / 0.12), 0 10px 30px rgb(124 58 237 / 0.35);
+  --hour-height: 64px;
+  color-scheme: light;
+}
+
+/* Dark: deep indigo night with glowing accents */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: 15 11 36;
+    --surface: 27 21 56;
+    --surface-2: 39 31 78;
+    --primary: 139 92 246;
+    --on-primary: 255 255 255;
+    --event: 167 139 250;
+    --reminder: 251 191 36;
+    --task: 45 212 191;
+    --now: 251 113 133;
+    --event-ink: 196 181 253;
+    --reminder-ink: 252 211 77;
+    --task-ink: 94 234 212;
+    --text: 237 233 254;
+    --muted: 167 163 199;
+    --line: 55 46 102;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 20px rgb(0 0 0 / 0.25);
+    --shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.5);
+    --shadow-glow: 0 0 0 6px rgb(139 92 246 / 0.18), 0 0 40px rgb(139 92 246 / 0.55);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: 15 11 36;
+  --surface: 27 21 56;
+  --surface-2: 39 31 78;
+  --primary: 139 92 246;
+  --on-primary: 255 255 255;
+  --event: 167 139 250;
+  --reminder: 251 191 36;
+  --task: 45 212 191;
+  --now: 251 113 133;
+  --event-ink: 196 181 253;
+  --reminder-ink: 252 211 77;
+  --task-ink: 94 234 212;
+  --text: 237 233 254;
+  --muted: 167 163 199;
+  --line: 55 46 102;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 20px rgb(0 0 0 / 0.25);
+  --shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.5);
+  --shadow-glow: 0 0 0 6px rgb(139 92 246 / 0.18), 0 0 40px rgb(139 92 246 / 0.55);
+  color-scheme: dark;
+}

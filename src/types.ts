@@ -1,0 +1,53 @@
+export type ItemType = 'event' | 'reminder' | 'task';
+
+export interface Repeat {
+  freq: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  /** 0 = Sunday … 6 = Saturday (weekly) */
+  days: number[];
+  /** 1–31 (monthly); days past the month's end fall on its last day */
+  monthDays: number[];
+}
+
+export interface Item {
+  id: string;
+  type: ItemType;
+  title: string;
+  /** ISO strings. Events and reminders use start (and end); tasks use due. */
+  start?: string;
+  end?: string;
+  due?: string;
+  allDay: boolean;
+  repeat?: Repeat;
+  /** minutes before start/due to remind */
+  reminders: number[];
+  done: boolean;
+  /** For repeating items: yyyy-MM-dd of occurrences marked done */
+  doneDates?: string[];
+  notes?: string;
+  source: 'voice' | 'typed';
+  heard?: string;
+  /** manual sort order for the Tasks tab */
+  order?: number;
+  createdAt: string;
+}
+
+export interface VoiceLog {
+  id: string;
+  heard: string;
+  parsed: string;
+  itemId?: string;
+  source: 'voice' | 'typed';
+  createdAt: string;
+}
+
+export interface Settings {
+  version: number;
+  name: string;
+  lang: 'fil-PH' | 'en-PH';
+  defaultReminder: number;
+  quietHours: { enabled: boolean; start: string; end: string };
+  briefingEnabled: boolean;
+  briefingTime: string;
+  voiceReplies: boolean;
+  theme: 'system' | 'light' | 'dark';
+}

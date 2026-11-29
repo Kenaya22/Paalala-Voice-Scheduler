@@ -1,0 +1,124 @@
+@import './styles/tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: rgb(var(--bg));
+  color: rgb(var(--text));
+  font-family: var(--font);
+  font-size: 15px;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 3px solid rgb(var(--primary));
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+@layer components {
+  .card {
+    @apply rounded-card bg-surface shadow-card;
+  }
+  .btn {
+    @apply inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-pill px-4 font-medium transition-colors disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-on-primary hover:bg-primary/90;
+  }
+  .btn-soft {
+    @apply btn bg-surface2 text-text hover:bg-primary/15;
+  }
+  .btn-ghost {
+    @apply btn text-text hover:bg-surface2;
+  }
+  .btn-danger {
+    @apply btn bg-now/10 text-now hover:bg-now/20;
+  }
+  .field {
+    @apply min-h-[44px] w-full rounded-xl border border-line bg-surface px-3 text-text placeholder:text-muted focus:border-primary focus:outline-none;
+  }
+  .label {
+    @apply mb-1 block text-[13px] font-medium text-muted;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-pill bg-surface2 px-2.5 py-1 text-[13px] font-medium;
+  }
+}
+
+/* Mic rings */
+@keyframes ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.mic-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgb(var(--primary) / 0.35);
+  animation: ring 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.mic-ring:nth-child(2) {
+  animation-delay: 0.6s;
+}
+.mic-ring:nth-child(3) {
+  animation-delay: 1.2s;
+}
+
+/* Checkmark draw */
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.check-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: draw 0.35s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .mic-ring {
+    display: none;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}

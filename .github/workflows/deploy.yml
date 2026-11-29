@@ -1,0 +1,62 @@
+name: Test, build & deploy
+
+# Every push: run the tests, build the app, publish it to GitHub Pages
+# (the shareable link) and refresh the "latest" release (the download link).
+on:
+  push:
+    branches: [main, master, 'ccr-*', 'phase-*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit tests (parser + logic)
+        run: npm test
+      - name: Build web app, single-file app and zip
+        run: npm run package
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Publish download links (release "latest")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp dist-single/paalala.html paalala.html
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest paalala-app.zip paalala.html \
+            --target "${{ github.sha }}" \
+            --title "Paalala — latest build" \
+            --notes "Built from ${{ github.ref_name }} @ ${GITHUB_SHA::7}.
+
+          • **paalala.html** — the whole app in one file. Download it and double-click to open (Chrome recommended for voice).
+          • **paalala-app.zip** — the full web build (for hosting on any static server).
+
+          Or just open the live site from GitHub Pages."
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # GitHub Pages must be enabled once: Settings → Pages → Source: GitHub Actions
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

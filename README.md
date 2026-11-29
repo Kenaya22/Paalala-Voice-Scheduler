@@ -1,0 +1,67 @@
+# Paalala: Voice Scheduler
+
+**Sabihin mo, ipapaalala ko.** Schedule tasks, meetings and reminders by voice in English, Tagalog or Taglish.
+
+> “Paalala bukas alas tres ng hapon, meeting with client, remind me 30 minutes before.”
+> → **Meeting with client · Tomorrow 3:00 PM · Reminder 2:30 PM** → say “Oo” → *“Na-save. Bukas, alas tres ng hapon.”*
+
+## Open it / share it
+
+| | Link |
+|---|---|
+| **Live app** (send this link) | `https://kenaya22.github.io/Paalala-Voice-Scheduler/` |
+| **Download, one file** (double-click to open) | [paalala.html](https://github.com/Kenaya22/Paalala-Voice-Scheduler/releases/download/latest/paalala.html) |
+| **Download, full web build** | [paalala-app.zip](https://github.com/Kenaya22/Paalala-Voice-Scheduler/releases/download/latest/paalala-app.zip) |
+
+The live link starts working after GitHub Pages is switched on once: **Settings → Pages → Build and deployment → Source: GitHub Actions**, then re-run the *Test, build & deploy* workflow (Actions tab). Every push after that updates the site and the download files automatically.
+
+On a phone, open the live link in Chrome and choose **Add to Home screen** so Paalala works like an app and works offline.
+
+## What it does
+
+- **Voice + typing.** Hold or tap the mic, or type. Typing always works (iPhone Safari has limited voice support).
+- **Understands Taglish.** ngayon, mamaya, bukas, sa makalawa, Lunes–Linggo, “Dec 5”, “ika-5 ng Disyembre”, 3pm, alas tres, alas otso y medya, tanghali, hatinggabi, ng umaga/hapon/gabi, “in 10 minutes”, ranges like “2-4pm”.
+- **Repeats.** araw-araw, tuwing Lunes at Huwebes, every weekday, tuwing 15 at 30 (payday style, falls on the last day in short months), buwan-buwan, taon-taon.
+- **Always previews first.** It shows what it heard and the exact date and time before saving. You can edit it, say “Palitan ng 4pm”, or tap Undo.
+- **Ask and edit by voice.** “Ano schedule ko bukas?”, “Kailan ako free this week?”, “Ilipat yung meeting sa 4pm”, “Cancel yung dentist” (asks first), “Tapos na yung report”.
+- **Tabs.** Today (timeline with a live now-line), Calendar (week and month), Tasks (Overdue / Today / This week / Later / Someday, drag to reorder), History (every command and what it created), Settings.
+- **Reminders.** Notifications with Done and Snooze (5 min, 15 min, 1 hour, tomorrow), quiet hours, an optional morning briefing read aloud, and `.ics` export to your phone calendar.
+- **Gabi Calm** light and dark themes. Everything is drawn with CSS, SVG and icons, with no image files.
+- **Private.** Data stays in your browser (localStorage, versioned). No account and no server. In Chrome, speech is turned into text by Google's speech service, and Settings says so.
+
+### Reminder reliability
+
+Browsers can only ring while Paalala is open or running in the background. Installing it to the home screen helps most. Reminders that were missed while the phone slept show up as soon as you open the app (up to 12 hours back). For must-not-miss items, use **Calendar → .ics** to add them to your phone's calendar too.
+
+## Develop
+
+```bash
+npm install
+npm run dev        # local dev server
+npm test           # 200+ unit tests (Taglish parser with 170+ sentences, repeats, reminders, free time, .ics)
+npm run build      # production build → dist/
+npm run package    # dist/ + single-file dist-single/paalala.html + paalala-app.zip
+```
+
+Stack: Vite + React + TypeScript, Tailwind CSS with CSS-variable design tokens, Framer Motion, Zustand, lucide-react, date-fns, vite-plugin-pwa (service worker), Vitest, Web Speech API (`fil-PH` / `en-PH`) and speechSynthesis.
+
+```
+src/
+  voice/      recognizer.ts, speak.ts, parser/ (intent, tagalogTime, dates, repeat, title, numbers)
+  logic/      schedule.ts, repeat.ts, freeTime.ts, reminders.ts, ics.ts, format.ts, match.ts
+  app/        commands.ts (voice/typed command flow), engine.ts (reminders + briefing), hooks.ts
+  components/ MicButton, PreviewCard, Timeline, ItemRow, WeekStrip, BottomSheet, ItemSheet, ItemForm, …
+  screens/    Onboarding, Today, Calendar, Tasks, History, Settings
+  sw.ts       service worker (offline + notification buttons)
+  styles/tokens.css
+```
+
+## Build phases (all done)
+
+| Phase | Deliverable | Version |
+|---|---|---|
+| 1. Parser | Taglish date/time parser with 150+ test sentences, typed add, Today timeline | v0.1 |
+| 2. Voice | Mic button, recognition, preview card, voice replies, History log | v0.2 |
+| 3. Calendar | Calendar and Tasks tabs, repeat rules, edit/move/cancel by voice | v0.3 |
+| 4. Reminders | Notifications, snooze, quiet hours, morning briefing, .ics export | v0.4 |
+| 5. Polish | Free-time finder, dark mode, onboarding, PWA | v1.0 |
