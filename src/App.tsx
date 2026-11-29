@@ -4,7 +4,7 @@ import { CalendarClock, CalendarDays, Code2, Home as HomeIcon, History as Histor
 import { useData } from './store/store';
 import { useUI, type Tab } from './store/ui';
 import { useReminderEngine } from './app/engine';
-import { useReducedMotion } from './app/hooks';
+import { useReducedMotion, useVoice } from './app/hooks';
 import { Today } from './screens/Today';
 import { Calendar } from './screens/Calendar';
 import { Tasks } from './screens/Tasks';
@@ -31,7 +31,7 @@ const TABS: { id: Tab; label: string; icon: typeof HomeIcon }[] = [
   { id: 'budget', label: 'Budget', icon: Wallet },
   { id: 'history', label: 'History', icon: HistoryIcon },
   { id: 'settings', label: 'Settings', icon: SettingsIcon },
-  { id: 'developer', label: 'Developer', icon: Code2 }
+  { id: 'developer', label: 'Creator', icon: Code2 }
 ];
 /** Bottom bar on phones: five targets, the rest live under More. */
 const BOTTOM: { id: Tab; label: string; icon: typeof HomeIcon }[] = [
@@ -91,6 +91,15 @@ export default function App() {
   const set = useUI((s) => s.set);
   const reduce = useReducedMotion();
   const splash = useSplash();
+  const voice = useVoice();
+  // After Paalala asks a question out loud, listen for the answer.
+  useEffect(() => {
+    const go = () => {
+      if (voice.supported) voice.start();
+    };
+    window.addEventListener('paalala:listen', go);
+    return () => window.removeEventListener('paalala:listen', go);
+  }, [voice]);
 
   useEffect(() => {
     document.title = `${TABS.find((t) => t.id === tab)?.label ?? ''} · Paalala`;

@@ -13,8 +13,11 @@ function pickVoice(lang: string): SpeechSynthesisVoice | undefined {
 
 export const ttsSupported = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-export function speak(text: string, lang: string) {
-  if (!ttsSupported() || !text) return;
+export function speak(text: string, lang: string, onEnd?: () => void) {
+  if (!ttsSupported() || !text) {
+    onEnd?.();
+    return;
+  }
   const synth = window.speechSynthesis;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -25,6 +28,18 @@ export function speak(text: string, lang: string) {
   } else u.lang = lang;
   u.rate = 1;
   u.pitch = 1;
+  if (onEnd) {
+    // Chrome sometimes never fires onend; fall back to a length-based timer.
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      onEnd();
+    };
+    u.onend = finish;
+    u.onerror = finish;
+    window.setTimeout(finish, 1500 + text.length * 85);
+  }
   synth.speak(u);
 }
 

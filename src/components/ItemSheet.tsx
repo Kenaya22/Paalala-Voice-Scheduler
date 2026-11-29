@@ -49,7 +49,8 @@ export function ItemSheet() {
       allDay: w.allDay,
       repeat: w.repeat,
       reminders: w.reminders,
-      notes: w.notes
+      notes: w.notes,
+      priority: w.priority === 'high' ? 'high' : undefined
     });
     useUI.getState().showToast('Saved changes.', true);
     close();

@@ -22,7 +22,9 @@ export const defaultSettings: Settings = {
   briefingEnabled: false,
   briefingTime: '07:00',
   voiceReplies: true,
-  theme: 'system'
+  theme: 'system',
+  followUps: { time: true, repeat: true, priority: true },
+  autoListen: true
 };
 
 interface Snapshot {
@@ -181,7 +183,7 @@ export const useData = create<DataState>()(
           ...p,
           expenses: p.expenses ?? [],
           budgets: p.budgets ?? [],
-          settings: { ...defaultSettings, ...(p.settings ?? {}), version: DATA_VERSION }
+          settings: { ...defaultSettings, ...(p.settings ?? {}), followUps: { ...defaultSettings.followUps, ...(p.settings?.followUps ?? {}) }, version: DATA_VERSION }
         };
       }
     }

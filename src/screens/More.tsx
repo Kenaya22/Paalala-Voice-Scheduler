@@ -5,7 +5,7 @@ const ROWS: { tab: Tab; label: string; hint: string; icon: typeof Settings }[] =
   { tab: 'calendar', label: 'Calendar', hint: 'Week strip and month view', icon: CalendarDays },
   { tab: 'history', label: 'History', hint: 'Every command heard', icon: History },
   { tab: 'settings', label: 'Settings', hint: 'Voice, reminders, theme, backup', icon: Settings },
-  { tab: 'developer', label: 'Developer', hint: 'About, parser playground, device check', icon: Code2 }
+  { tab: 'developer', label: 'Creator · K&A Studios', hint: 'About, parser playground, device check', icon: Code2 }
 ];
 
 export function More() {

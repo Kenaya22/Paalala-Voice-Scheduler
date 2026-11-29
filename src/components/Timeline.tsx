@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Repeat as RepeatIcon } from 'lucide-react';
+import { Flag, Repeat as RepeatIcon } from 'lucide-react';
 import { format, isSameDay } from 'date-fns';
 import type { Occurrence } from '../logic/schedule';
 import { fmtTime } from '../logic/format';
@@ -108,10 +108,11 @@ export function Timeline({ day, occs }: { day: Date; occs: Occurrence[] }) {
                 <button
                   className={`flex h-full w-full flex-col overflow-hidden rounded-xl border-l-4 px-2.5 py-1.5 text-left ${TYPE_BORDER[o.item.type]} ${TYPE_BG[o.item.type]} ${o.done ? 'opacity-55' : ''}`}
                   onClick={() => set({ sheetItem: { id: o.item.id, day: o.key.split('@')[1] } })}
-                  aria-label={`${TYPE_LABEL[o.item.type]}: ${o.item.title}, ${fmtTime(s)}${o.done ? ', done' : ''}`}
+                  aria-label={`${o.item.priority === 'high' ? 'Priority ' : ''}${TYPE_LABEL[o.item.type]}: ${o.item.title}, ${fmtTime(s)}${o.done ? ', done' : ''}`}
                 >
                   <span className="flex items-center gap-1.5">
                     <TypeIcon type={o.item.type} size={14} />
+                    {o.item.priority === 'high' && <Flag size={12} className="shrink-0 text-now" fill="currentColor" aria-label="Priority" />}
                     <span className={`truncate text-[14px] font-medium ${o.done ? 'line-through' : ''}`}>{o.item.title}</span>
                     {o.item.repeat && <RepeatIcon size={12} className="shrink-0 text-muted" aria-hidden />}
                   </span>

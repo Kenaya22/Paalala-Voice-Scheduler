@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Repeat as RepeatIcon } from 'lucide-react';
+import { Flag, Repeat as RepeatIcon } from 'lucide-react';
 import type { Occurrence } from '../logic/schedule';
 import { fmtTime, dayLabel } from '../logic/format';
 import { useData } from '../store/store';
@@ -57,7 +57,10 @@ export function ItemRow({ occ, showDay = false }: { occ: Occurrence; showDay?: b
         onClick={() => set({ sheetItem: { id: occ.item.id, day: occ.key.split('@')[1] } })}
       >
         <div className="min-w-0 flex-1">
-          <div className={`truncate text-[16px] font-medium ${occ.done ? 'line-through' : ''}`}>{occ.item.title}</div>
+          <div className={`flex items-center gap-1.5 text-[16px] font-medium ${occ.done ? 'line-through' : ''}`}>
+            {occ.item.priority === 'high' && <Flag size={14} className="shrink-0 text-now" fill="currentColor" aria-label="Priority" />}
+            <span className="truncate">{occ.item.title}</span>
+          </div>
           <div className="flex items-center gap-1.5 text-[13px] text-muted tabular">
             <TypeIcon type={occ.item.type} size={13} />
             <span>{TYPE_LABEL[occ.item.type]}</span>

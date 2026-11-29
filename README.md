@@ -17,6 +17,14 @@ The live link needs GitHub Pages set to the workflow once: **Settings → Pages 
 
 On a phone, open the live link in Chrome and choose **Add to Home screen** so Paalala works like an app and works offline.
 
+## New in v2.1
+
+- **It asks when something is missing.** Say “schedule for 12 o'clock” and it asks *“Ano ang ipapaalala ko?”*. Say “Paalala magsasaing ako” and it asks *“Anong oras? O buong araw?”*, then *“Isang beses lang ba, o araw-araw?”*, then *“Priority ba ito?”*. Answer by voice (the mic turns on after each question) or tap a choice; say “Save” anytime to stop asking.
+- **Priority.** Say “importante”, “urgent” or “priority”, or answer “Oo” to the question. Priority items get a red flag, come first in Tasks, and their notification says “Priority”.
+- “Isang beses lang / one time” and “buong araw / all day” are understood, so it won't ask again.
+- You can turn each question on or off in **Settings → Voice**.
+- **Creator page** is now *K&A Studios*. Image prompts for the creator portrait, the loading screen and the app icon are in [`docs/IMAGE_PROMPTS.md`](docs/IMAGE_PROMPTS.md).
+
 ## New in v2.0
 
 - **Budget by voice.** Say “Gumastos ako ng 250 sa lunch”, “Spent 1,500 on groceries” or “Natanggap ko ang sweldo 25,000”. It previews before saving, and amounts can be ₱1,500, 1.5k, 500 pesos or “isang libo’t limang daan”.
@@ -49,7 +57,7 @@ Browsers can only ring while Paalala is open or running in the background. Insta
 ```bash
 npm install
 npm run dev        # local dev server
-npm test           # 295 unit tests (Taglish schedule, money and question parsers; repeats, reminders, budget, free time, .ics)
+npm test           # 314 unit tests (Taglish schedule, money and question parsers; repeats, reminders, budget, free time, .ics)
 npm run build      # production build → dist/
 npm run package    # dist/ + single-file dist-single/paalala.html + paalala-app.zip
 ```

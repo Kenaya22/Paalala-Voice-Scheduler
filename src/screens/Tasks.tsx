@@ -65,7 +65,7 @@ export function Tasks() {
       .map((i) => occFor(i, today))
       .forEach((o) => m.get(groupOf(o, today))!.push(o));
     for (const [, list] of m)
-      list.sort((a, b) => (a.item.order ?? 1e9) - (b.item.order ?? 1e9) || (a.due?.getTime() ?? 0) - (b.due?.getTime() ?? 0));
+      list.sort((a, b) => Number(b.item.priority === 'high') - Number(a.item.priority === 'high') || (a.item.order ?? 1e9) - (b.item.order ?? 1e9) || (a.due?.getTime() ?? 0) - (b.due?.getTime() ?? 0));
     return m;
   }, [items, today.getTime()]);
 

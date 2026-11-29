@@ -81,8 +81,10 @@ function tick() {
           ? `Tomorrow · ${format(r.at, 'EEE h:mm a')}`
           : `Now · ${fmtTime(r.at)}${late ? ' (missed)' : ''}`;
     const day = r.occKey.split('@')[1];
-    notify(r.title, body, r.key, r.itemId, day);
-    ui.pushAlert({ key: r.key, itemId: r.itemId, title: r.title, body });
+    const hi = data.items.find((i) => i.id === r.itemId)?.priority === 'high';
+    const title = hi ? `Priority: ${r.title}` : r.title;
+    notify(title, body, r.key, r.itemId, day);
+    ui.pushAlert({ key: r.key, itemId: r.itemId, title, body });
     if (visible && data.settings.voiceReplies && !late)
       speak(data.settings.lang === 'fil-PH' ? `Paalala: ${r.title}.` : `Reminder: ${r.title}.`, data.settings.lang);
   }

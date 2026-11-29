@@ -32,7 +32,7 @@ const LINKS: { tab: Tab; label: string; icon: typeof Sun; hint: string }[] = [
   { tab: 'tasks', label: 'Tasks', icon: ListTodo, hint: 'To-dos' },
   { tab: 'budget', label: 'Budget', icon: Wallet, hint: 'Gastos & budget' },
   { tab: 'history', label: 'History', icon: History, hint: 'Voice log' },
-  { tab: 'developer', label: 'Developer', icon: Code2, hint: 'Tools & info' }
+  { tab: 'developer', label: 'Creator', icon: Code2, hint: 'K&A Studios' }
 ];
 
 /** Home: greeting, the big mic, quick questions and a glance at schedule + budget. */

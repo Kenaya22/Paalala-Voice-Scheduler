@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { Flag } from 'lucide-react';
 import type { ItemType, Repeat } from '../types';
 import { TYPE_LABEL, TypeIcon } from './TypeIcon';
 
@@ -11,6 +12,7 @@ export interface Draft {
   repeat: Repeat | undefined;
   reminder: number | null; // minutes before, null = none
   notes: string;
+  priority: boolean;
 }
 
 export interface Whenish {
@@ -23,6 +25,7 @@ export interface Whenish {
   repeat?: Repeat;
   reminders: number[];
   notes?: string;
+  priority?: 'high' | 'normal';
 }
 
 export function toDraft(w: Whenish): Draft {
@@ -35,7 +38,8 @@ export function toDraft(w: Whenish): Draft {
     endTime: w.end && !w.allDay ? format(w.end, 'HH:mm') : '',
     repeat: w.repeat,
     reminder: w.reminders.length ? w.reminders[0] : null,
-    notes: w.notes ?? ''
+    notes: w.notes ?? '',
+    priority: w.priority === 'high'
   };
 }
 
@@ -65,7 +69,8 @@ export function fromDraft(d: Draft): Whenish {
     allDay: !d.time,
     repeat: day ? repeat : undefined,
     reminders: d.reminder === null ? [] : [d.reminder],
-    notes: d.notes.trim() || undefined
+    notes: d.notes.trim() || undefined,
+    priority: d.priority ? 'high' : 'normal'
   };
 }
 
@@ -102,6 +107,16 @@ export function ItemForm({ draft, onChange, compact = false }: { draft: Draft; o
           </button>
         ))}
       </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={draft.priority}
+        onClick={() => set({ priority: !draft.priority })}
+        className={`btn w-full justify-start !px-3 text-[14px] ${draft.priority ? 'bg-now/10 text-now ring-2 ring-now/60' : 'bg-surface2'}`}
+      >
+        <Flag size={16} fill={draft.priority ? 'currentColor' : 'none'} aria-hidden />
+        {draft.priority ? 'Priority — importante' : 'Not a priority (tap to mark)'}
+      </button>
       <div>
         <label className="label" htmlFor="f-title">Title</label>
         <input id="f-title" className="field" value={draft.title} onChange={(e) => set({ title: e.target.value })} />

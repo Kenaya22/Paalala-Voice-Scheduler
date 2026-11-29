@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { addDays, addMinutes, format, startOfDay } from 'date-fns';
 import { Beaker, Bell, CheckCircle2, Code2, Database, ExternalLink, FolderGit2, Heart, MessageSquareText, Play, RotateCcw, Sparkles, XCircle } from 'lucide-react';
-import { APP, BUILD_TIME, DEVELOPER } from '../config';
+import { APP, ART, BUILD_TIME, DEVELOPER } from '../config';
 import { useData, DATA_VERSION, STORAGE_KEY, uid } from '../store/store';
 import { useUI } from '../store/ui';
 import { parse } from '../voice/parser/intent';
@@ -99,12 +99,19 @@ export function Developer() {
 
   return (
     <div className="space-y-4 pb-6">
-      <header className="relative overflow-hidden rounded-sheet p-5 text-white shadow-glow" style={{ background: 'linear-gradient(135deg, #4C1D95, #1E1B4B)' }}>
+      <header
+        className={`relative overflow-hidden rounded-sheet p-5 text-white shadow-glow ${ART.creator ? 'min-h-[420px] flex flex-col justify-end' : ''}`}
+        style={{
+          background: ART.creator
+            ? `linear-gradient(to bottom, rgba(30,27,75,0) 35%, rgba(30,27,75,.92) 78%), url(${ART.creator}) center top / cover`
+            : 'linear-gradient(135deg, #4C1D95, #1E1B4B)'
+        }}
+      >
         <p className="flex items-center gap-2 text-[13px] font-medium text-violet-200">
-          <Code2 size={16} aria-hidden /> Developer
+          <Code2 size={16} aria-hidden /> Creator
         </p>
-        <h1 className="mt-1 text-[26px] font-semibold">{APP.name}</h1>
-        <p className="text-violet-200">{APP.tagline}</p>
+        <h1 className="mt-1 text-[30px] font-semibold">{DEVELOPER.name}</h1>
+        <p className="text-violet-200">{DEVELOPER.role}</p>
         <dl className="mt-4 grid grid-cols-3 gap-2 text-[13px]">
           <div>
             <dt className="text-violet-300">Version</dt>
@@ -121,14 +128,10 @@ export function Developer() {
         </dl>
       </header>
 
-      <Card title="About the developer" icon={<Heart size={18} className="text-now" aria-hidden />}>
+      <Card title="About the creators" icon={<Heart size={18} className="text-now" aria-hidden />}>
         <div className="flex items-center gap-3">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-[22px] font-semibold text-on-primary" aria-hidden>
-            {DEVELOPER.name
-              .split(' ')
-              .map((w) => w[0])
-              .slice(0, 2)
-              .join('')}
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-[18px] font-semibold text-on-primary" aria-hidden>
+            {DEVELOPER.initials}
           </div>
           <div className="min-w-0">
             <p className="text-[17px] font-medium">{DEVELOPER.name}</p>

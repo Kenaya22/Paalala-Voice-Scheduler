@@ -28,6 +28,8 @@ export interface Item {
   heard?: string;
   /** manual sort order for the Tasks tab */
   order?: number;
+  /** 'high' items are flagged, sorted first and ring until dismissed */
+  priority?: 'high' | 'normal';
   createdAt: string;
 }
 
@@ -50,6 +52,10 @@ export interface Settings {
   briefingTime: string;
   voiceReplies: boolean;
   theme: 'system' | 'light' | 'dark';
+  /** Ask again when something is missing (time, repeat, priority) */
+  followUps: { time: boolean; repeat: boolean; priority: boolean };
+  /** After Paalala asks a question out loud, listen for the answer */
+  autoListen: boolean;
 }
 
 export type MoneyKind = 'expense' | 'income';

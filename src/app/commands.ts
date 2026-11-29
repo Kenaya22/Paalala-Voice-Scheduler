@@ -9,13 +9,55 @@ import { findMatches } from '../logic/match';
 import { occurrencesBetween, occurrencesOn, nextOccurrence } from '../logic/schedule';
 import { freeBlocksRange } from '../logic/freeTime';
 import { answerQuestion, handleMoney, saveMoneyPreview } from './answers';
+import { ackText, applyAnswer, nextSlot, questionText, readAnswer, type Answer, type PreviewState as FPreview } from './followups';
 import { dayBriefing, freeTimeReply, savedReply, dayLabel, fmtTime, spokenWhen } from '../logic/format';
 
-export type PreviewState = NonNullable<ReturnType<typeof useUI.getState>['preview']>;
+export type PreviewState = FPreview;
 
-export function say(text: string) {
+/** Speak a reply. With `listen`, start the mic again after speaking so the user can answer. */
+export function say(text: string, listen = false) {
   const { settings } = useData.getState();
-  if (settings.voiceReplies) speak(text, settings.lang);
+  const after = listen && settings.autoListen ? () => window.dispatchEvent(new Event('paalala:listen')) : undefined;
+  if (settings.voiceReplies) speak(text, settings.lang, after);
+  else if (after) window.setTimeout(after, 300);
+}
+
+/** Ask the next missing detail, or offer to save when nothing is missing. */
+export function askNext(p: PreviewState, ack = '') {
+  const ui = useUI.getState();
+  const slot = nextSlot(p);
+  const tl = useData.getState().settings.lang === 'fil-PH';
+  const voice = p.source === 'voice';
+  if (slot) {
+    ui.set({ preview: { ...p, asking: slot } });
+    const q = questionText(slot, p, tl);
+    if (voice) say(`${ack} ${q}`.trim(), true);
+    return;
+  }
+  ui.set({ preview: { ...p, asking: null } });
+  if (voice) {
+    const when = p.type === 'task' ? p.due : p.start;
+    const w = spokenWhen(when, p.allDay, tl ? 'fil-PH' : 'en-PH');
+    const rep = p.repeat ? `, ${describeRepeat(p.repeat).toLowerCase()}` : '';
+    const pri = p.priority === 'high' ? (tl ? ', priority' : ', priority') : '';
+    say(tl ? `${ack} ${p.title}, ${w}${rep}${pri}. I-save ko?`.trim() : `${ack} ${p.title}, ${w}${rep}${pri}. Save it?`.trim(), true);
+  }
+}
+
+/** A chip or a spoken/typed answer to the open follow-up question. */
+export function answerFollowUp(a: Answer) {
+  const ui = useUI.getState();
+  const p = ui.preview;
+  if (!p) return;
+  const next = applyAnswer(p, a);
+  askNext(next, p.source === 'voice' ? ackText(a, next, useData.getState().settings.lang === 'fil-PH') : '');
+}
+
+/** Skip the open question without answering it. */
+export function skipFollowUp() {
+  const p = useUI.getState().preview;
+  if (!p?.asking) return;
+  askNext({ ...p, asked: [...(p.asked ?? []), p.asking] });
 }
 
 const tl = () => useData.getState().settings.lang === 'fil-PH';
@@ -31,6 +73,7 @@ export function itemFromParsed(p: Parsed, source: 'voice' | 'typed'): Item {
     allDay: p.allDay,
     repeat: p.repeat,
     reminders: p.reminders,
+    priority: p.priority === 'high' ? 'high' : undefined,
     done: false,
     source,
     heard: source === 'voice' ? p.heard : undefined,
@@ -45,6 +88,7 @@ export function summarize(p: Parsed): string {
   if (when) parts.push(p.allDay ? dayLabel(when) : `${dayLabel(when)} ${fmtTime(when)}`);
   else parts.push('Someday');
   if (p.repeat) parts.push(describeRepeat(p.repeat));
+  if (p.priority === 'high') parts.push('Priority');
   if (when && !p.allDay && p.reminders.length) {
     const r = p.reminders[0];
     parts.push(r === 0 ? 'Remind on time' : `Remind ${fmtTime(new Date(when.getTime() - r * 60000))}`);
@@ -160,8 +204,42 @@ export function runCommand(raw: string, source: 'voice' | 'typed'): void {
     }
   }
 
-  // 2b. A preview is open
-  if (ui.preview) {
+  // 2b. A follow-up question is open ("Anong oras?", "Araw-araw ba?", "Priority ba?")
+  if (ui.preview?.asking) {
+    const t = text.toLowerCase();
+    if (/^(?:cancel|wag\s+na|huwag\s+na|kanselahin|never\s*mind|stop)\b/.test(t)) {
+      ui.set({ preview: null });
+      log('Discarded preview');
+      say(tl() ? 'Sige, hindi na-save.' : 'Okay, not saved.');
+      return;
+    }
+    if (/^(?:save(?:\s+(?:na|it))?|i-?save(?:\s+mo)?(?:\s+na)?|okay\s+na|ok\s+na|tama\s+na|yun\s+lang|that'?s\s+it|done)\s*$/.test(t)) {
+      log('Saved preview');
+      savePreview();
+      return;
+    }
+    if (/^(?:skip|laktawan|next|susunod|pass)\s*$/.test(t)) {
+      log(`Skipped ${ui.preview.asking}`);
+      skipFollowUp();
+      return;
+    }
+    const a = readAnswer(ui.preview.asking, text, ui.preview);
+    if (a) {
+      log(`Answer (${a.slot}): ${text}`);
+      answerFollowUp(a);
+      return;
+    }
+    // not an answer: if it's a whole new command, fall through; otherwise ask again
+    if (p.intent !== 'add' || ui.preview.asking === 'title') {
+      log('Answer not understood');
+      const again = tl() ? 'Hindi ko nakuha. ' : "Sorry, I didn't get that. ";
+      say(again + questionText(ui.preview.asking, ui.preview, tl()), ui.preview.source === 'voice');
+      return;
+    }
+  }
+
+  // 2c. A preview is open
+  if (ui.preview && !ui.preview.asking) {
     if (p.intent === 'confirm') {
       log('Saved preview');
       savePreview();
@@ -191,14 +269,9 @@ export function runCommand(raw: string, source: 'voice' | 'typed'): void {
     }
     case 'add': {
       log(summarize(p));
-      ui.set({ preview: { ...p, logId, source }, answer: null, moneyPreview: null });
-      const when = p.type === 'task' ? p.due : p.start;
-      if (source === 'voice')
-        say(
-          tl()
-            ? `${p.title}, ${spokenWhen(when, p.allDay, 'fil-PH')}. I-save ko?`
-            : `${p.title}, ${spokenWhen(when, p.allDay, 'en-PH')}. Save it?`
-        );
+      const pv: PreviewState = { ...p, logId, source, asked: [], asking: null };
+      ui.set({ preview: pv, answer: null, moneyPreview: null });
+      askNext(pv);
       return;
     }
     case 'ask_day': {

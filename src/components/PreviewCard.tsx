@@ -1,13 +1,95 @@
 import { useState } from 'react';
-import { Pencil, Quote, Repeat as RepeatIcon, Bell, AlertTriangle, Check } from 'lucide-react';
+import { Pencil, Quote, Repeat as RepeatIcon, Bell, AlertTriangle, Check, Flag, HelpCircle } from 'lucide-react';
 import { useUI } from '../store/ui';
-import { savePreview } from '../app/commands';
+import { answerFollowUp, savePreview, skipFollowUp } from '../app/commands';
+import { questionText, TIME_CHIPS } from '../app/followups';
+import { useData } from '../store/store';
 import { dayLabel, fmtTime } from '../logic/format';
 import { describeRepeat } from '../voice/parser/repeat';
 import { BottomSheet } from './BottomSheet';
 import { ItemForm, fromDraft, toDraft } from './ItemForm';
 import { TYPE_BG, TYPE_LABEL, TypeIcon } from './TypeIcon';
 import { MicButton } from './MicButton';
+
+/** The follow-up question ("Anong oras?", "Araw-araw ba?", "Priority ba?") with tap answers. */
+function Question() {
+  const p = useUI((s) => s.preview);
+  const tl = useData((s) => s.settings.lang === 'fil-PH');
+  const [title, setTitle] = useState('');
+  const [custom, setCustom] = useState('');
+  if (!p?.asking) return null;
+  const slot = p.asking;
+  const chip = 'btn-soft !min-h-[40px] !px-3 text-[14px]';
+  return (
+    <div className="mt-3 rounded-card border-2 border-primary/40 bg-primary/5 p-3" role="group" aria-labelledby="fq">
+      <p id="fq" className="flex items-center gap-2 text-[17px] font-medium" aria-live="polite">
+        <HelpCircle size={18} className="shrink-0 text-primary" aria-hidden /> {questionText(slot, p, tl)}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {slot === 'title' && (
+          <form
+            className="flex w-full gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (title.trim()) answerFollowUp({ slot: 'title', title: title.trim() });
+              setTitle('');
+            }}
+          >
+            <input autoFocus aria-label="Title" className="field flex-1" placeholder={tl ? 'hal. Magsaing' : 'e.g. Cook rice'} value={title} onChange={(e) => setTitle(e.target.value)} />
+            <button className="btn-primary" disabled={!title.trim()}>OK</button>
+          </form>
+        )}
+        {slot === 'time' && (
+          <>
+            {TIME_CHIPS.map((c) => (
+              <button key={c.label} className={chip} onClick={() => answerFollowUp({ slot: 'time', time: { h: c.h, m: 0 } })}>
+                {c.label}
+              </button>
+            ))}
+            <input
+              type="time"
+              aria-label="Other time"
+              className="field !w-32 tabular"
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              onBlur={() => {
+                if (!custom) return;
+                const [h, m] = custom.split(':').map(Number);
+                answerFollowUp({ slot: 'time', time: { h, m } });
+                setCustom('');
+              }}
+            />
+            <button className={chip} onClick={() => answerFollowUp({ slot: 'time', time: null })}>
+              {tl ? 'Buong araw' : 'All day'}
+            </button>
+          </>
+        )}
+        {slot === 'repeat' && (
+          <>
+            <button className={chip} onClick={() => answerFollowUp({ slot: 'repeat', repeat: null })}>{tl ? 'Isang beses lang' : 'One time'}</button>
+            <button className={chip} onClick={() => answerFollowUp({ slot: 'repeat', repeat: { freq: 'daily', days: [], monthDays: [] } })}>{tl ? 'Araw-araw' : 'Every day'}</button>
+            <button className={chip} onClick={() => answerFollowUp({ slot: 'repeat', repeat: { freq: 'weekly', days: [1, 2, 3, 4, 5], monthDays: [] } })}>Weekdays</button>
+            <button className={chip} onClick={() => answerFollowUp({ slot: 'repeat', repeat: { freq: 'weekly', days: [], monthDays: [] } })}>{tl ? 'Linggo-linggo' : 'Weekly'}</button>
+            <button className={chip} onClick={() => answerFollowUp({ slot: 'repeat', repeat: { freq: 'monthly', days: [], monthDays: [] } })}>{tl ? 'Buwan-buwan' : 'Monthly'}</button>
+          </>
+        )}
+        {slot === 'priority' && (
+          <>
+            <button className={`${chip} !bg-now/10 !text-now`} onClick={() => answerFollowUp({ slot: 'priority', priority: 'high' })}>
+              <Flag size={15} fill="currentColor" aria-hidden /> {tl ? 'Oo, priority' : 'Yes, priority'}
+            </button>
+            <button className={chip} onClick={() => answerFollowUp({ slot: 'priority', priority: 'normal' })}>{tl ? 'Hindi, normal lang' : 'No, normal'}</button>
+          </>
+        )}
+        {slot !== 'title' && (
+          <button className="btn-ghost !min-h-[40px] text-[13px] text-muted" onClick={skipFollowUp}>
+            {tl ? 'Laktawan' : 'Skip'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /** Shows what was heard and exactly what will be saved, before saving. */
 export function PreviewCard() {
@@ -81,6 +163,12 @@ export function PreviewCard() {
                 )}
               </dd>
             </div>
+            {preview.priority === 'high' && (
+              <div className="flex items-center gap-1.5 font-medium text-now">
+                <Flag size={15} fill="currentColor" aria-hidden />
+                <dd>Priority</dd>
+              </div>
+            )}
             {preview.repeat && (
               <div className="flex items-center gap-1.5">
                 <RepeatIcon size={15} aria-hidden />
@@ -112,8 +200,10 @@ export function PreviewCard() {
         </div>
       )}
 
+      <Question />
+
       <p className="mt-3 text-center text-[13px] text-muted" aria-live="polite">
-        {transcript ? `“${transcript}”` : 'Say “Oo” to save, or “Palitan ng 4pm” to change it.'}
+        {transcript ? `“${transcript}”` : preview.asking ? 'Sagutin sa boses o i-tap. “Save” para i-save na.' : 'Say “Oo” to save, or “Palitan ng 4pm” to change it.'}
       </p>
 
       <div className="mt-3 flex items-center gap-2">

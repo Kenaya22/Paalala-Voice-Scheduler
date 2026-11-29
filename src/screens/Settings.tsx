@@ -80,6 +80,18 @@ export function Settings() {
         <Row label="Voice replies" hint="Reads back what was saved so you can confirm hands-free." htmlFor="s-replies">
           <Toggle id="s-replies" checked={settings.voiceReplies} onChange={(v) => up({ voiceReplies: v })} />
         </Row>
+        <Row label="Listen after asking" hint="When I ask a question out loud, the mic turns on for your answer." htmlFor="s-auto">
+          <Toggle id="s-auto" checked={settings.autoListen} onChange={(v) => up({ autoListen: v })} />
+        </Row>
+        <Row label="Ask what time" hint="If no time was said: “Anong oras? O buong araw?”" htmlFor="s-fq-time">
+          <Toggle id="s-fq-time" checked={settings.followUps.time} onChange={(v) => up({ followUps: { ...settings.followUps, time: v } })} />
+        </Row>
+        <Row label="Ask if it repeats" hint="“Isang beses lang ba, o araw-araw?”" htmlFor="s-fq-rep">
+          <Toggle id="s-fq-rep" checked={settings.followUps.repeat} onChange={(v) => up({ followUps: { ...settings.followUps, repeat: v } })} />
+        </Row>
+        <Row label="Ask if it's a priority" hint="“Priority ba ito?”" htmlFor="s-fq-pri">
+          <Toggle id="s-fq-pri" checked={settings.followUps.priority} onChange={(v) => up({ followUps: { ...settings.followUps, priority: v } })} />
+        </Row>
         <Row label="Test voice reply" hint="Hear how replies sound on this device.">
           <button className="btn-soft" onClick={() => speak(tl ? 'Na-save. Bukas, alas tres ng hapon.' : 'Saved. Tomorrow at 3 PM.', settings.lang)}>
             Play

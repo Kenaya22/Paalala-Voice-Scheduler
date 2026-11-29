@@ -26,7 +26,7 @@ interface UIState {
   tab: Tab;
   listening: boolean;
   transcript: string;
-  preview: (Parsed & { logId: string; source: 'voice' | 'typed' }) | null;
+  preview: (Parsed & { logId: string; source: 'voice' | 'typed'; asking?: 'title' | 'time' | 'repeat' | 'priority' | null; asked?: ('title' | 'time' | 'repeat' | 'priority')[] }) | null;
   moneyPreview: (Omit<Expense, 'id' | 'createdAt'> & { logId: string }) | null;
   /** expense open in the edit sheet */
   sheetExpense: string | null;

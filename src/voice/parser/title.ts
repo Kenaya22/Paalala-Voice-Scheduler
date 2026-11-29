@@ -23,7 +23,7 @@ const EDGE_WORDS = [
   'sa', 'ng', 'nang', 'at', 'on', 'by', 'the', 'para', 'na', 'to', 'for', 'ko', 'mo', 'ako', 'akong',
   'yung', "'yung", 'iyong', 'ang', 'ay', 'and', 'tapos', 'then', 'please', 'pls', 'po', 'naman', 'a', 'an',
   'is', 'at', 'ha', 'okay', 'ok', 'din', 'rin', 'lang', 'mga', 'of', 'from', 'with', 'about', 'tungkol', 'bago',
-  'before', 'due', 'until', 'hanggang', 'every', 'tuwing', 'kay'
+  'before', 'due', 'until', 'hanggang', 'every', 'tuwing', 'kay', 'this', 'that', 'ito', 'iyan', 'yan', 'iyon'
 ];
 const EDGE_RE = new RegExp(String.raw`^(?:${EDGE_WORDS.join('|')}|[,:\-])\s+|\s+(?:${EDGE_WORDS.join('|')}|[,:\-])$`);
 
@@ -58,6 +58,7 @@ export function cleanTitle(rest: string): string {
     s = s.replace(EDGE_RE, '').trim();
     s = s.replace(/^[,:\-.\s]+|[,:\-.\s]+$/g, '').trim();
   }
+  if (EDGE_WORDS.includes(s)) s = ''; // a lone filler word ("this", "ito") is not a title
   s = s.replace(/\s+,/g, ',').replace(/,(\S)/g, ', $1').replace(/\s+/g, ' ').trim();
   if (!s) return '';
   return s.charAt(0).toUpperCase() + s.slice(1);

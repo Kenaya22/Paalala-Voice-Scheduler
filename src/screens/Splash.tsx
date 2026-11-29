@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { APP } from '../config';
+import { APP, ART } from '../config';
 import { useReducedMotion } from '../app/hooks';
 
 /** Loading page: glowing mic logo on a deep indigo night, drawn with SVG + CSS. */
@@ -8,7 +8,11 @@ export function Splash({ leaving }: { leaving: boolean }) {
   return (
     <motion.div
       className="fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden px-6 text-center"
-      style={{ background: 'radial-gradient(120% 80% at 50% 30%, #2E1F6B 0%, #120C2E 55%, #0B0820 100%)' }}
+      style={{
+        background: ART.splash
+          ? `linear-gradient(to bottom, rgba(11,8,32,.15), rgba(11,8,32,.55)), url(${ART.splash}) center / cover`
+          : 'radial-gradient(120% 80% at 50% 30%, #2E1F6B 0%, #120C2E 55%, #0B0820 100%)'
+      }}
       initial={{ opacity: 1 }}
       animate={{ opacity: leaving ? 0 : 1 }}
       transition={{ duration: 0.35 }}

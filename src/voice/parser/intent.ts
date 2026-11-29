@@ -37,6 +37,16 @@ export interface Parsed {
   reminders: number[];
   /** the hour had no umaga/hapon/am/pm and was guessed */
   timeGuessed: boolean;
+  /** said "priority/importante" (high) or "hindi importante" (normal) */
+  priority?: 'high' | 'normal';
+  /** a repeat (or "isang beses lang / one time") was said */
+  repeatSaid?: boolean;
+  /** no words were left for a title */
+  titleMissing?: boolean;
+  /** "in 10 minutes" style time */
+  relative?: boolean;
+  /** "buong araw / all day" was said */
+  allDaySaid?: boolean;
   /** For move/cancel/done: words that name the item */
   query?: string;
   /** For ask/free/move: the day mentioned, and whether a time was given */
@@ -227,6 +237,15 @@ function parseAdd(text: string, input: string, now: Date, opts: ParseOptions, ba
   else if (w.take(/\b(?:remind\s+me|paalalahanan\s+mo\s+ako)\s+(?:the\s+day\s+before|isang\s+araw\s+bago|a\s+day\s+before)\b/)) lead = 1440;
   else if (w.take(/\b(?:remind\s+me\s+)?(?:on\s+time|at\s+the\s+time|sa\s+mismong\s+oras|no\s+reminder)\b/)) lead = 0;
 
+  // priority: "importante", "urgent", "high priority" / "hindi importante", "low priority"
+  let priority: 'high' | 'normal' | undefined;
+  if (w.take(/\b(?:hindi\s+(?:importante|urgent|mahalaga|priority)|not\s+(?:urgent|important|a\s+priority)|low\s+priority|normal\s+priority)\b/)) priority = 'normal';
+  else if (w.take(/\b(?:high\s+priority|top\s+priority|priority|importante|important|urgent|mahalaga|kailangang-?kailangan|asap)\b/)) priority = 'high';
+
+  // "one time only" / "isang beses lang"
+  const once = !!w.take(/\b(?:isang\s+beses\s+lang|isang\s+beses|minsan\s+lang|one[\s-]?time(?:\s+only)?|once(?:\s+only)?|just\s+once|hindi\s+(?:paulit-?ulit|uulit))\b/);
+  const allDaySaid = !!w.take(/\b(?:buong\s+araw|all[\s-]?day|whole\s+day|maghapon)\b/);
+
   // "in 5 minutes" → exact moment
   const rel = extractRelative(w, now);
 
@@ -299,6 +318,7 @@ function parseAdd(text: string, input: string, now: Date, opts: ParseOptions, ba
 
   const cleaned = cleanTitle(w.text);
   const title = cleaned ? restoreCase(cleaned, input) : defaultTitle(type);
+  const extra = { priority, repeatSaid: !!repeat || once, titleMissing: !cleaned, relative: !!rel, allDaySaid };
   const result: Parsed = {
     ...base,
     intent: 'add',
@@ -310,6 +330,7 @@ function parseAdd(text: string, input: string, now: Date, opts: ParseOptions, ba
     timeGuessed,
     date: day,
     hasDate: !!dateHit || !!rel,
+    ...extra,
     time
   };
 
