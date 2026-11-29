@@ -1,9 +1,10 @@
-import { CalendarDays, ChevronRight, Code2, History, Settings } from 'lucide-react';
+import { CalendarDays, ChevronRight, Code2, History, Settings, Users } from 'lucide-react';
 import { useUI, type Tab } from '../store/ui';
 import { useAccount } from '../auth/account';
 import { Avatar } from '../components/Avatar';
 
 const ROWS: { tab: Tab; label: string; hint: string; icon: typeof Settings }[] = [
+  { tab: 'family', label: 'Family', hint: 'Shared list, “Paalala kay Ben…”', icon: Users },
   { tab: 'calendar', label: 'Calendar', hint: 'Week strip and month view', icon: CalendarDays },
   { tab: 'history', label: 'History', hint: 'Every command heard', icon: History },
   { tab: 'settings', label: 'Settings', hint: 'Voice, reminders, theme, backup', icon: Settings },

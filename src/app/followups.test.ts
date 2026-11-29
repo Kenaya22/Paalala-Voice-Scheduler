@@ -100,3 +100,23 @@ describe('reading answers', () => {
     expect(readAnswer('time', 'banana', p)).toBeUndefined();
   });
 });
+
+describe('assign to a person', () => {
+  it('"Paalala kay Ben, bayad tubig bukas"', () => {
+    const p = parse('Paalala kay Ben, bayad tubig bukas 9am', { now: NOW });
+    expect(p.assignee).toBe('Ben');
+    expect(p.title).toBe('Bayad tubig');
+  });
+  it('"remind Mia to practice piano tomorrow 4pm"', () => {
+    const p = parse('remind Mia to practice piano tomorrow 4pm', { now: NOW });
+    expect(p.assignee).toBe('Mia');
+    expect(p.title).toBe('Practice piano');
+  });
+  it('"para kay Lola, gamot 8pm"', () => expect(parse('para kay Lola, gamot 8pm', { now: NOW }).assignee).toBe('Lola'));
+  it('"remind me" is not a person, "sundo kay Mia" stays in the title', () => {
+    expect(parse('remind me tomorrow 7am to bring umbrella', { now: NOW }).assignee).toBeUndefined();
+    const p = parse('bukas 3pm sundo kay Mia', { now: NOW });
+    expect(p.assignee).toBeUndefined();
+    expect(p.title).toBe('Sundo kay Mia');
+  });
+});

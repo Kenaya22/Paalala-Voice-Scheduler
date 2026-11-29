@@ -30,6 +30,12 @@ export interface Item {
   order?: number;
   /** 'high' items are flagged, sorted first and ring until dismissed */
   priority?: 'high' | 'normal';
+  /** shared with this family (cloud) */
+  familyId?: string;
+  /** who it's for ("Ben"), set by "Paalala kay Ben…" */
+  assignee?: string;
+  /** last edit, for sync */
+  updatedAt?: string;
   createdAt: string;
 }
 
@@ -72,6 +78,7 @@ export interface Expense {
   source: 'voice' | 'typed';
   heard?: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface Budget {
@@ -79,4 +86,5 @@ export interface Budget {
   category: string;
   amount: number;
   period: 'week' | 'month';
+  updatedAt?: string;
 }

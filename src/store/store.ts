@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Budget, Expense, Item, Settings, VoiceLog } from '../types';
+import type { Tombstone } from '../cloud/merge';
 import { dayKey } from '../logic/schedule';
 
 export const STORAGE_KEY = 'paalala:data';
@@ -37,6 +38,11 @@ interface DataState {
   items: Item[];
   expenses: Expense[];
   budgets: Budget[];
+  /** deleted ids, so a sync doesn't bring them back */
+  deleted: Tombstone[];
+  /** bumps on every data change (sync watches it) */
+  rev: number;
+  replaceAll: (p: { items?: Item[]; expenses?: Expense[]; budgets?: Budget[]; deleted?: Tombstone[]; settings?: Settings }) => void;
   logs: VoiceLog[];
   settings: Settings;
   onboarded: boolean;
@@ -73,6 +79,9 @@ interface DataState {
   resetAll: () => void;
 }
 
+const nowIso = () => new Date().toISOString();
+const tomb = (id: string): Tombstone => ({ id, at: nowIso() });
+
 const snap = (s: Snapshot): Snapshot => ({ items: s.items, expenses: s.expenses, budgets: s.budgets });
 
 export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
@@ -83,6 +92,8 @@ export const useData = create<DataState>()(
       items: [],
       expenses: [],
       budgets: [],
+      deleted: [],
+      rev: 0,
       logs: [],
       settings: defaultSettings,
       onboarded: false,
@@ -91,41 +102,57 @@ export const useData = create<DataState>()(
       undoItems: null,
       undoLabel: '',
 
-      addExpense: (e) => set((s) => ({ undoItems: snap(s), undoLabel: 'Added', expenses: [...s.expenses, e] })),
+      addExpense: (e) => set((s) => ({ rev: s.rev + 1, undoItems: snap(s), undoLabel: 'Added', expenses: [...s.expenses, { ...e, updatedAt: nowIso() }] })),
       updateExpense: (id, patch) =>
-        set((s) => ({ undoItems: snap(s), undoLabel: 'Updated', expenses: s.expenses.map((e) => (e.id === id ? { ...e, ...patch } : e)) })),
-      removeExpense: (id) => set((s) => ({ undoItems: snap(s), undoLabel: 'Deleted', expenses: s.expenses.filter((e) => e.id !== id) })),
+        set((s) => ({ rev: s.rev + 1, undoItems: snap(s), undoLabel: 'Updated', expenses: s.expenses.map((e) => (e.id === id ? { ...e, ...patch, updatedAt: nowIso() } : e)) })),
+      removeExpense: (id) => set((s) => ({ rev: s.rev + 1, undoItems: snap(s), undoLabel: 'Deleted', expenses: s.expenses.filter((e) => e.id !== id), deleted: [...s.deleted, tomb(id)] })),
       setBudget: (b) =>
         set((s) => ({
           undoItems: snap(s),
           undoLabel: 'Budget',
-          budgets: [...s.budgets.filter((x) => !(x.category === b.category && x.period === b.period)), b]
+          rev: s.rev + 1,
+          budgets: [...s.budgets.filter((x) => !(x.category === b.category && x.period === b.period)), { ...b, updatedAt: nowIso() }]
         })),
       removeBudget: (category, period) =>
-        set((s) => ({ undoItems: snap(s), undoLabel: 'Deleted', budgets: s.budgets.filter((x) => !(x.category === category && x.period === period)) })),
-      addItem: (item) => set((s) => ({ undoItems: snap(s), undoLabel: 'Added', items: [...s.items, item] })),
+        set((s) => ({ rev: s.rev + 1, undoItems: snap(s), undoLabel: 'Deleted', budgets: s.budgets.filter((x) => !(x.category === category && x.period === period)), deleted: [...s.deleted, tomb(`budget:${category}|${period}`)] })),
+      addItem: (item) => set((s) => ({ rev: s.rev + 1, undoItems: snap(s), undoLabel: 'Added', items: [...s.items, { ...item, updatedAt: nowIso() }] })),
       updateItem: (id, patch, label = 'Updated') =>
-        set((s) => ({ undoItems: snap(s), undoLabel: label, items: s.items.map((it) => (it.id === id ? { ...it, ...patch } : it)) })),
-      removeItem: (id) => set((s) => ({ undoItems: snap(s), undoLabel: 'Deleted', items: s.items.filter((it) => it.id !== id) })),
+        set((s) => ({ rev: s.rev + 1, undoItems: snap(s), undoLabel: label, items: s.items.map((it) => (it.id === id ? { ...it, ...patch, updatedAt: nowIso() } : it)) })),
+      removeItem: (id) => set((s) => ({ rev: s.rev + 1, undoItems: snap(s), undoLabel: 'Deleted', items: s.items.filter((it) => it.id !== id), deleted: [...s.deleted, tomb(id)] })),
       toggleDone: (id, day) =>
         set((s) => ({
           undoItems: snap(s),
           undoLabel: 'Marked',
+          rev: s.rev + 1,
           items: s.items.map((it) => {
             if (it.id !== id) return it;
             if (it.repeat) {
               const k = dayKey(day ?? new Date());
               const list = it.doneDates ?? [];
-              return { ...it, doneDates: list.includes(k) ? list.filter((x) => x !== k) : [...list, k] };
+              return { ...it, updatedAt: nowIso(), doneDates: list.includes(k) ? list.filter((x) => x !== k) : [...list, k] };
             }
-            return { ...it, done: !it.done };
+            return { ...it, updatedAt: nowIso(), done: !it.done };
           })
         })),
       reorder: (ids) =>
-        set((s) => ({ items: s.items.map((it) => (ids.includes(it.id) ? { ...it, order: ids.indexOf(it.id) } : it)) })),
+        set((s) => ({ rev: s.rev + 1, items: s.items.map((it) => (ids.includes(it.id) ? { ...it, order: ids.indexOf(it.id), updatedAt: nowIso() } : it)) })),
       undo: () => {
         const prev = get().undoItems;
-        if (prev) set({ ...prev, undoItems: null });
+        if (prev) {
+          // undoing an add/delete must also survive a sync: re-stamp what came back, tombstone what left
+          const cur = get();
+          const t = nowIso();
+          const back = new Set(prev.items.map((i) => i.id));
+          const gone = cur.items.filter((i) => !back.has(i.id)).map((i) => ({ id: i.id, at: t }));
+          set({
+            items: prev.items.map((i) => ({ ...i, updatedAt: t })),
+            expenses: prev.expenses.map((e) => ({ ...e, updatedAt: t })),
+            budgets: prev.budgets,
+            deleted: [...cur.deleted.filter((d) => !back.has(d.id)), ...gone],
+            rev: cur.rev + 1,
+            undoItems: null
+          });
+        }
       },
       addLog: (log) => set((s) => ({ logs: [log, ...s.logs].slice(0, 300) })),
       updateLog: (id, patch) => set((s) => ({ logs: s.logs.map((l) => (l.id === id ? { ...l, ...patch } : l)) })),
@@ -137,10 +164,12 @@ export const useData = create<DataState>()(
       addSnooze: (sn) => set((s) => ({ snoozes: [...s.snoozes, sn] })),
       removeSnooze: (id) => set((s) => ({ snoozes: s.snoozes.filter((x) => x.id !== id) })),
       setLastBriefing: (day) => set({ lastBriefing: day }),
+      replaceAll: (p) => set((s) => ({ ...p, rev: s.rev + 1, undoItems: null })),
       importData: (data) =>
         set((s) => ({
           undoItems: snap(s),
           undoLabel: 'Imported',
+          rev: s.rev + 1,
           items: data.items,
           expenses: data.expenses ?? s.expenses,
           budgets: data.budgets ?? s.budgets,
@@ -148,7 +177,7 @@ export const useData = create<DataState>()(
           settings: { ...s.settings, ...(data.settings ?? {}), version: DATA_VERSION }
         })),
       resetAll: () =>
-        set({ items: [], expenses: [], budgets: [], logs: [], settings: defaultSettings, onboarded: false, fired: [], snoozes: [], undoItems: null, lastCheck: undefined, lastBriefing: undefined })
+        set({ items: [], expenses: [], budgets: [], deleted: [], logs: [], settings: defaultSettings, onboarded: false, fired: [], snoozes: [], undoItems: null, lastCheck: undefined, lastBriefing: undefined })
     }),
     {
       name: STORAGE_KEY,
@@ -158,6 +187,8 @@ export const useData = create<DataState>()(
         items: s.items,
         expenses: s.expenses,
         budgets: s.budgets,
+        deleted: s.deleted,
+        rev: s.rev,
         logs: s.logs,
         settings: s.settings,
         onboarded: s.onboarded,
@@ -183,6 +214,8 @@ export const useData = create<DataState>()(
           ...p,
           expenses: p.expenses ?? [],
           budgets: p.budgets ?? [],
+          deleted: p.deleted ?? [],
+          rev: p.rev ?? 0,
           settings: { ...defaultSettings, ...(p.settings ?? {}), followUps: { ...defaultSettings.followUps, ...(p.settings?.followUps ?? {}) }, version: DATA_VERSION }
         };
       }

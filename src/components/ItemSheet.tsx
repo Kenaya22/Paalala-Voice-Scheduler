@@ -50,7 +50,9 @@ export function ItemSheet() {
       repeat: w.repeat,
       reminders: w.reminders,
       notes: w.notes,
-      priority: w.priority === 'high' ? 'high' : undefined
+      priority: w.priority === 'high' ? 'high' : undefined,
+      familyId: w.familyId,
+      assignee: w.assignee
     });
     useUI.getState().showToast('Saved changes.', true);
     close();

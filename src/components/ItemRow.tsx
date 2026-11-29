@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Flag, Repeat as RepeatIcon } from 'lucide-react';
+import { Flag, Repeat as RepeatIcon, Users } from 'lucide-react';
 import type { Occurrence } from '../logic/schedule';
 import { fmtTime, dayLabel } from '../logic/format';
 import { useData } from '../store/store';
@@ -67,6 +67,8 @@ export function ItemRow({ occ, showDay = false }: { occ: Occurrence; showDay?: b
             <span aria-hidden>·</span>
             <span>{timeLabel}</span>
             {occ.item.repeat && <RepeatIcon size={13} aria-label="Repeats" />}
+            {occ.item.familyId && <Users size={13} aria-label="Shared with family" />}
+            {occ.item.assignee && <span className="truncate">· {occ.item.assignee}</span>}
           </div>
         </div>
       </button>

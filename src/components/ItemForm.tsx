@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
-import { Flag } from 'lucide-react';
+import { Flag, Users } from 'lucide-react';
+import { useCloud } from '../cloud/sync';
 import type { ItemType, Repeat } from '../types';
 import { TYPE_LABEL, TypeIcon } from './TypeIcon';
 
@@ -13,6 +14,8 @@ export interface Draft {
   reminder: number | null; // minutes before, null = none
   notes: string;
   priority: boolean;
+  familyId: string;
+  assignee: string;
 }
 
 export interface Whenish {
@@ -26,6 +29,8 @@ export interface Whenish {
   reminders: number[];
   notes?: string;
   priority?: 'high' | 'normal';
+  familyId?: string;
+  assignee?: string;
 }
 
 export function toDraft(w: Whenish): Draft {
@@ -39,7 +44,9 @@ export function toDraft(w: Whenish): Draft {
     repeat: w.repeat,
     reminder: w.reminders.length ? w.reminders[0] : null,
     notes: w.notes ?? '',
-    priority: w.priority === 'high'
+    priority: w.priority === 'high',
+    familyId: w.familyId ?? '',
+    assignee: w.assignee ?? ''
   };
 }
 
@@ -70,7 +77,9 @@ export function fromDraft(d: Draft): Whenish {
     repeat: day ? repeat : undefined,
     reminders: d.reminder === null ? [] : [d.reminder],
     notes: d.notes.trim() || undefined,
-    priority: d.priority ? 'high' : 'normal'
+    priority: d.priority ? 'high' : 'normal',
+    familyId: d.familyId || undefined,
+    assignee: d.assignee.trim() || undefined
   };
 }
 
@@ -216,12 +225,46 @@ export function ItemForm({ draft, onChange, compact = false }: { draft: Draft; o
           />
         </div>
       )}
+      {!compact && <ShareFields draft={draft} set={set} />}
       {!compact && (
         <div>
           <label className="label" htmlFor="f-notes">Notes</label>
           <textarea id="f-notes" className="field min-h-[72px] py-2" value={draft.notes} onChange={(e) => set({ notes: e.target.value })} />
         </div>
       )}
+    </div>
+  );
+}
+
+function ShareFields({ draft, set }: { draft: Draft; set: (p: Partial<Draft>) => void }) {
+  const families = useCloud((s) => s.families);
+  const members = useCloud((s) => s.members);
+  const list = draft.familyId ? members[draft.familyId] ?? [] : [];
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <div>
+        <label className="label" htmlFor="f-fam">
+          <Users size={13} className="mr-1 inline" aria-hidden />
+          Share with
+        </label>
+        <select id="f-fam" className="field" value={draft.familyId} onChange={(e) => set({ familyId: e.target.value })} disabled={!families.length}>
+          <option value="">{families.length ? 'Just me' : 'Just me (no family yet)'}</option>
+          {families.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label className="label" htmlFor="f-asg">Para kay</label>
+        <input id="f-asg" className="field" list="f-asg-list" placeholder="—" value={draft.assignee} onChange={(e) => set({ assignee: e.target.value })} />
+        <datalist id="f-asg-list">
+          {list.map((m) => (
+            <option key={m.userId} value={m.name.split(' ')[0]} />
+          ))}
+        </datalist>
+      </div>
     </div>
   );
 }

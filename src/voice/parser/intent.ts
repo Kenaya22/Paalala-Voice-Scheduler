@@ -47,6 +47,8 @@ export interface Parsed {
   relative?: boolean;
   /** "buong araw / all day" was said */
   allDaySaid?: boolean;
+  /** "Paalala kay Ben…", "para kay Mia", "remind Ben to…" */
+  assignee?: string;
   /** For move/cancel/done: words that name the item */
   query?: string;
   /** For ask/free/move: the day mentioned, and whether a time was given */
@@ -237,6 +239,15 @@ function parseAdd(text: string, input: string, now: Date, opts: ParseOptions, ba
   else if (w.take(/\b(?:remind\s+me|paalalahanan\s+mo\s+ako)\s+(?:the\s+day\s+before|isang\s+araw\s+bago|a\s+day\s+before)\b/)) lead = 1440;
   else if (w.take(/\b(?:remind\s+me\s+)?(?:on\s+time|at\s+the\s+time|sa\s+mismong\s+oras|no\s+reminder)\b/)) lead = 0;
 
+  // who it's for: "paalala kay Ben", "para kay Mia", "remind Ben to …", "sabihan si Ana"
+  let assignee: string | undefined;
+  const asg = w.take(/\b(?:(?:pa)?paalala(?:han)?\s+(?:kay|si)|ipaalala\s+(?:kay|mo\s+kay)|para\s+kay|sabihan\s+(?:mo\s+)?si|assign(?:ed)?\s+to)\s+([a-zñ]+)\b(?!\s*(?:\d|minutes?|mins?|hours?|oras|minuto|araw|days?))/) ??
+    w.take(/\bremind\s+(?!me\b|us\b|ako\b)([a-zñ]+)\s+(?:to|na|about)\b/);
+  if (asg && !/^(?:the|a|an|my|lunch|dinner|work|school|today|tomorrow|ngayon|bukas|me|us)$/.test(asg[1])) {
+    const orig = input.split(/[^A-Za-zÑñ]+/).find((x) => x.toLowerCase() === asg[1]);
+    assignee = orig ? orig.charAt(0).toUpperCase() + orig.slice(1) : asg[1].charAt(0).toUpperCase() + asg[1].slice(1);
+  }
+
   // priority: "importante", "urgent", "high priority" / "hindi importante", "low priority"
   let priority: 'high' | 'normal' | undefined;
   if (w.take(/\b(?:hindi\s+(?:importante|urgent|mahalaga|priority)|not\s+(?:urgent|important|a\s+priority)|low\s+priority|normal\s+priority)\b/)) priority = 'normal';
@@ -318,7 +329,7 @@ function parseAdd(text: string, input: string, now: Date, opts: ParseOptions, ba
 
   const cleaned = cleanTitle(w.text);
   const title = cleaned ? restoreCase(cleaned, input) : defaultTitle(type);
-  const extra = { priority, repeatSaid: !!repeat || once, titleMissing: !cleaned, relative: !!rel, allDaySaid };
+  const extra = { priority, repeatSaid: !!repeat || once, titleMissing: !cleaned, relative: !!rel, allDaySaid, assignee };
   const result: Parsed = {
     ...base,
     intent: 'add',

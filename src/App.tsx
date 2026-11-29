@@ -22,6 +22,8 @@ import { Auth } from './screens/Auth';
 import { Account } from './screens/Account';
 import { useAccount } from './auth/account';
 import { Avatar } from './components/Avatar';
+import { syncNow } from './cloud/sync';
+import { Family } from './screens/Family';
 import { CommandDock } from './components/CommandDock';
 import { PreviewCard } from './components/PreviewCard';
 import { ItemSheet } from './components/ItemSheet';
@@ -46,7 +48,7 @@ const BOTTOM: { id: Tab; label: string; icon: typeof HomeIcon }[] = [
   { id: 'budget', label: 'Budget', icon: Wallet },
   { id: 'more', label: 'More', icon: MoreHorizontal }
 ];
-const IN_MORE: Tab[] = ['more', 'calendar', 'history', 'settings', 'developer', 'account'];
+const IN_MORE: Tab[] = ['more', 'calendar', 'history', 'settings', 'developer', 'account', 'family'];
 
 /** Loading page: at least ~1.2 s on start, and again when asked from the Developer page. */
 function useSplash() {
@@ -76,6 +78,29 @@ function useSplash() {
   return state;
 }
 
+/** Cloud accounts: sync after changes (debounced), every 45 s, and when the app comes back. */
+function useCloudSync(active: boolean) {
+  const rev = useData((s) => s.rev);
+  useEffect(() => {
+    if (!active) return;
+    syncNow();
+    const id = window.setInterval(() => document.visibilityState === 'visible' && syncNow(), 45_000);
+    const vis = () => document.visibilityState === 'visible' && syncNow();
+    document.addEventListener('visibilitychange', vis);
+    window.addEventListener('online', vis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', vis);
+      window.removeEventListener('online', vis);
+    };
+  }, [active]);
+  useEffect(() => {
+    if (!active) return;
+    const t = window.setTimeout(() => syncNow(), 2500);
+    return () => window.clearTimeout(t);
+  }, [rev, active]);
+}
+
 function useTheme() {
   const theme = useData((s) => s.settings.theme);
   useEffect(() => {
@@ -96,6 +121,7 @@ export default function App() {
   const guest = useAccount((s) => s.guest);
   const profile = useAccount((s) => s.profile);
   const needsAuth = !signedIn && !guest;
+  useCloudSync(signedIn && profile?.mode === 'cloud');
   const tab = useUI((s) => s.tab);
   const set = useUI((s) => s.set);
   const reduce = useReducedMotion();
@@ -125,7 +151,8 @@ export default function App() {
     settings: <Settings />,
     developer: <Developer />,
     more: <More />,
-    account: <Account />
+    account: <Account />,
+    family: <Family />
   }[tab];
 
   return (

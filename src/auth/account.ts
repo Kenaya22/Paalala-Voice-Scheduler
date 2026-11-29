@@ -135,8 +135,15 @@ export async function resetPassword(email: string): Promise<string> {
 export async function logOut() {
   const st = useAccount.getState();
   if (st.profile?.mode === 'cloud') {
+    // save everything to the cloud first, then remove it from this device
+    const { syncNow, resetCloudState } = await import('../cloud/sync');
+    const { useData } = await import('../store/store');
+    await syncNow();
     const sb = await getCloud();
     await sb?.auth.signOut();
+    useData.getState().replaceAll({ items: [], expenses: [], budgets: [], deleted: [] });
+    useData.getState().clearLogs();
+    resetCloudState();
   }
   st.set({ signedIn: false, guest: false });
 }

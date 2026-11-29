@@ -9,6 +9,7 @@ import { findMatches } from '../logic/match';
 import { occurrencesBetween, occurrencesOn, nextOccurrence } from '../logic/schedule';
 import { freeBlocksRange } from '../logic/freeTime';
 import { answerQuestion, handleMoney, saveMoneyPreview } from './answers';
+import { findMember, useCloud } from '../cloud/sync';
 import { ackText, applyAnswer, nextSlot, questionText, readAnswer, type Answer, type PreviewState as FPreview } from './followups';
 import { dayBriefing, freeTimeReply, savedReply, dayLabel, fmtTime, spokenWhen } from '../logic/format';
 
@@ -89,6 +90,7 @@ export function summarize(p: Parsed): string {
   else parts.push('Someday');
   if (p.repeat) parts.push(describeRepeat(p.repeat));
   if (p.priority === 'high') parts.push('Priority');
+  if (p.assignee) parts.push(`Para kay ${p.assignee}`);
   if (when && !p.allDay && p.reminders.length) {
     const r = p.reminders[0];
     parts.push(r === 0 ? 'Remind on time' : `Remind ${fmtTime(new Date(when.getTime() - r * 60000))}`);
@@ -102,6 +104,14 @@ export function savePreview() {
   const p = ui.preview;
   if (!p) return;
   const item = itemFromParsed(p, p.source);
+  // "Paalala kay Ben…": share it in Ben's family list when he is a member
+  if (p.assignee) {
+    item.assignee = p.assignee;
+    const m = findMember(p.assignee);
+    const fams = useCloud.getState().families;
+    if (m) item.familyId = m.familyId;
+    else if (fams.length === 1) item.familyId = fams[0].id;
+  }
   data.addItem(item);
   data.updateLog(p.logId, { itemId: item.id, parsed: summarize(p) });
   const when = item.type === 'task' ? (item.due ? new Date(item.due) : undefined) : new Date(item.start!);
