@@ -17,6 +17,12 @@ The live link needs GitHub Pages set to the workflow once: **Settings → Pages 
 
 On a phone, open the live link in Chrome and choose **Add to Home screen** so Paalala works like an app and works offline.
 
+## New in v2.2: the new look
+
+- **Premium "Gabi Calm" UI:** soft glowing background orbs, frosted-glass cards, gradient buttons with a shine sweep, a floating glass tab bar with a sliding active pill, gradient icon chips, and a mic with a spinning color ring while it listens. Dark mode becomes a deep indigo night.
+- **K&A Studios artwork:** the creator portrait on the Creator page, the night-sky Loading page with the mic inside the glowing moon, and the new app icon (home screen, favicon, PWA). The artwork is in `src/assets/`, and it's bundled into both the web app and the single-file download.
+- Reduced-motion users get the same look without the animation.
+
 ## New in v2.1
 
 - **It asks when something is missing.** Say “schedule for 12 o'clock” and it asks *“Ano ang ipapaalala ko?”*. Say “Paalala magsasaing ako” and it asks *“Anong oras? O buong araw?”*, then *“Isang beses lang ba, o araw-araw?”*, then *“Priority ba ito?”*. Answer by voice (the mic turns on after each question) or tap a choice; say “Save” anytime to stop asking.

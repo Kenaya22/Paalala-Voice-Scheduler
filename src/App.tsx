@@ -15,6 +15,7 @@ import { Budget } from './screens/Budget';
 import { Developer } from './screens/Developer';
 import { More } from './screens/More';
 import { Splash } from './screens/Splash';
+import { ICON } from './config';
 import { MoneyPreview, ExpenseSheet } from './components/MoneySheets';
 import { Onboarding } from './screens/Onboarding';
 import { CommandDock } from './components/CommandDock';
@@ -103,6 +104,7 @@ export default function App() {
 
   useEffect(() => {
     document.title = `${TABS.find((t) => t.id === tab)?.label ?? ''} · Paalala`;
+    window.scrollTo({ top: 0 });
   }, [tab]);
 
   const screen = {
@@ -119,27 +121,43 @@ export default function App() {
 
   return (
     <>
+      <div className="app-bg" aria-hidden>
+        <i />
+      </div>
       {!onboarded ? (
         <Onboarding />
       ) : (
         <div className="mx-auto flex min-h-[100dvh] max-w-5xl">
           {/* Side rail on tablet/desktop */}
-          <nav aria-label="Main" className="sticky top-0 hidden h-[100dvh] w-56 shrink-0 flex-col gap-1 px-3 py-6 md:flex">
-            <div className="mb-6 px-3 text-[22px] font-semibold text-primary">Paalala</div>
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                aria-current={tab === t.id ? 'page' : undefined}
-                onClick={() => set({ tab: t.id })}
-                className={`btn justify-start ${tab === t.id ? 'bg-primary/15 text-primary' : 'text-muted hover:bg-surface2'}`}
-              >
-                <t.icon size={20} aria-hidden /> {t.label}
-              </button>
-            ))}
+          <nav aria-label="Main" className="sticky top-0 hidden h-[100dvh] w-60 shrink-0 flex-col p-3 md:flex">
+            <div className="card flex h-full flex-col gap-1 p-3">
+              <div className="mb-5 flex items-center gap-2.5 px-2 pt-2">
+                <img src={ICON} alt="" className="h-9 w-9 rounded-xl shadow-glow" />
+                <span className="text-[20px] font-semibold text-gradient">Paalala</span>
+              </div>
+              {TABS.map((t) => {
+                const active = tab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => set({ tab: t.id })}
+                    className={`btn relative justify-start ${active ? 'text-white' : 'text-muted hover:bg-primary/10 hover:text-text'}`}
+                  >
+                    {active && (
+                      <motion.span layoutId="rail-pill" className="pill-active absolute inset-0 -z-0 rounded-pill" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />
+                    )}
+                    <t.icon size={20} aria-hidden className="relative" />
+                    <span className="relative">{t.label}</span>
+                  </button>
+                );
+              })}
+              <p className="mt-auto px-3 pb-1 text-[12px] text-muted">by K&amp;A Studios</p>
+            </div>
           </nav>
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <main className="flex-1 px-4 pb-44 pt-6 md:px-6 md:pb-32">
+            <main className="flex-1 px-4 pb-48 pt-6 md:px-6 md:pb-32">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={tab}
@@ -154,23 +172,26 @@ export default function App() {
             </main>
 
             {/* Command dock + bottom tabs */}
-            <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 md:sticky md:bottom-0">
-              <div className="mx-auto max-w-3xl bg-gradient-to-t from-bg via-bg to-bg/0 px-4 pb-2 pt-4">
+            <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 pb-2 md:sticky md:bottom-0 md:pb-4">
+              <div className="pointer-events-auto mx-auto max-w-3xl px-3 pb-2 pt-6 md:px-6" style={{ background: 'linear-gradient(to top, rgb(var(--bg)) 35%, rgb(var(--bg) / 0))' }}>
                 <CommandDock />
               </div>
-              <nav aria-label="Tabs" className="grid grid-cols-5 border-t border-line bg-surface md:hidden">
+              <nav aria-label="Tabs" className="card pointer-events-auto mx-3 grid grid-cols-5 !rounded-[26px] p-1.5 md:hidden">
                 {BOTTOM.map((t) => {
                   const active = tab === t.id || (t.id === 'more' && IN_MORE.includes(tab));
                   return (
-                  <button
-                    key={t.id}
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => set({ tab: t.id })}
-                    className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? 'text-primary' : 'text-muted'}`}
-                  >
-                    <t.icon size={22} aria-hidden />
-                    {t.label}
-                  </button>
+                    <button
+                      key={t.id}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => set({ tab: t.id })}
+                      className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-medium transition-colors ${active ? 'text-white' : 'text-muted'}`}
+                    >
+                      {active && (
+                        <motion.span layoutId="tab-pill" className="pill-active absolute inset-0 rounded-[20px]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
+                      )}
+                      <t.icon size={21} aria-hidden className="relative" />
+                      <span className="relative">{t.label}</span>
+                    </button>
                   );
                 })}
               </nav>

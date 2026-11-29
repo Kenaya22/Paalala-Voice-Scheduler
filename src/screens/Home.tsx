@@ -64,22 +64,26 @@ export function Home() {
         <p className="flex items-center gap-2 text-[14px] font-medium text-muted">
           <GreetIcon size={16} aria-hidden /> {format(now, 'EEEE, MMM d')} · <span className="tabular">{fmtTime(now)}</span>
         </p>
-        <h1 className="mt-1 text-[28px] font-semibold leading-tight md:text-[36px]">
+        <h1 className="mt-1 text-[30px] font-semibold leading-tight tracking-tight md:text-[40px]">
           {greet}
-          {settings.name ? `, ${settings.name}` : ''}!
+          {settings.name ? (
+            <>
+              , <span className="text-gradient">{settings.name}</span>
+            </>
+          ) : null}
+          !
         </h1>
       </header>
 
       <section
-        className="relative overflow-hidden rounded-sheet px-5 py-7 text-center text-white shadow-glow"
-        style={{ background: 'radial-gradient(120% 100% at 50% 0%, rgb(var(--primary)) 0%, #4C1D95 70%, #2E1065 100%)' }}
+        className="hero rounded-sheet px-5 pb-6 pt-7 text-center text-white"
         aria-label="Speak a command"
       >
         <p className="min-h-[26px] text-[17px] font-medium" aria-live="polite">
           {transcript ? `“${transcript}”` : listening ? 'Nakikinig…' : 'Ano ang ipapaalala ko?'}
         </p>
-        <div className="my-5 flex justify-center [&_button]:bg-white [&_button]:text-primary">
-          <MicButton />
+        <div className="my-6 flex justify-center">
+          <MicButton light />
         </div>
         <p className="text-[13px] text-violet-100">
           {supported ? 'Hold or tap · schedule, gastos, budget, “gaano katagal pa…”' : 'Type below — voice works best in Chrome'}
@@ -98,8 +102,8 @@ export function Home() {
 
       <section className="grid gap-3 sm:grid-cols-2">
         <button className="card p-4 text-left" onClick={() => (next ? set({ sheetItem: { id: next.item.id, day: next.key.split('@')[1] } }) : set({ tab: 'today' }))}>
-          <p className="flex items-center gap-1.5 text-[13px] font-medium text-muted">
-            <Clock size={15} aria-hidden /> {tl ? 'Susunod' : 'Up next'}
+          <p className="eyebrow flex items-center gap-2">
+            <span className="icon-chip !h-7 !w-7 !rounded-lg"><Clock size={14} aria-hidden /></span> {tl ? 'Susunod' : 'Up next'}
           </p>
           {next ? (
             <>
@@ -117,10 +121,10 @@ export function Home() {
         </button>
 
         <button className="card p-4 text-left" onClick={() => set({ tab: 'budget' })}>
-          <p className="flex items-center gap-1.5 text-[13px] font-medium text-muted">
-            <Wallet size={15} aria-hidden /> {tl ? 'Gastos ngayong buwan' : 'Spent this month'}
+          <p className="eyebrow flex items-center gap-2">
+            <span className="icon-chip !h-7 !w-7 !rounded-lg"><Wallet size={14} aria-hidden /></span> {tl ? 'Gastos ngayong buwan' : 'Spent this month'}
           </p>
-          <p className="mt-1 text-[24px] font-semibold tabular">{formatPeso(spentMonth)}</p>
+          <p className="mt-2 text-[30px] font-semibold tracking-tight tabular">{formatPeso(spentMonth)}</p>
           {mainBudget ? (
             <div className="mt-2">
               <Bar pct={mainBudget.pct} label="Budget used" />
@@ -135,11 +139,12 @@ export function Home() {
       </section>
 
       <section aria-label="Go to">
+        <h2 className="eyebrow mb-2 px-1">{tl ? 'Puntahan' : 'Go to'}</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {LINKS.map((l) => (
             <button key={l.tab} onClick={() => set({ tab: l.tab })} className="card group flex min-h-[72px] items-center gap-3 p-4 text-left">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <l.icon size={20} aria-hidden />
+              <span className="icon-chip">
+                <l.icon size={19} aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{l.label}</span>

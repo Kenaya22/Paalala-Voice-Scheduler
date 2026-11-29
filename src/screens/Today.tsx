@@ -50,9 +50,14 @@ export function Today() {
             <Volume2 size={17} /> Read my day
           </button>
         </div>
-        <h1 className="mt-1 text-[26px] font-semibold leading-tight md:text-[34px]">
+        <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight md:text-[36px]">
           {greet}
-          {name ? `, ${name}` : ''}!
+          {name ? (
+            <>
+              , <span className="text-gradient">{name}</span>
+            </>
+          ) : null}
+          !
         </h1>
         <p className="mt-1 text-[15px] text-muted">
           {open
@@ -65,12 +70,12 @@ export function Today() {
         </p>
       </header>
 
-      <section className="card flex flex-col items-center gap-3 px-4 py-6 text-center" aria-label="Speak a command">
+      <section className="hero flex flex-col items-center gap-3 rounded-sheet px-4 py-6 text-center text-white" aria-label="Speak a command">
         <p className="min-h-[24px] max-w-md text-[16px]" aria-live="polite">
           {transcript ? `“${transcript}”` : listening ? 'Nakikinig…' : supported ? 'Sabihin mo, ipapaalala ko.' : 'Type below — voice works best in Chrome.'}
         </p>
-        <MicButton />
-        <p className="text-[13px] text-muted">{supported ? 'Hold or tap to talk' : 'Voice not available in this browser'}</p>
+        <MicButton light />
+        <p className="text-[13px] text-violet-100">{supported ? 'Hold or tap to talk' : 'Voice not available in this browser'}</p>
       </section>
 
       <AnswerCard />

@@ -23,6 +23,25 @@
   --shadow-sheet: 0 -8px 40px rgb(30 27 75 / 0.18);
   --shadow-glow: 0 0 0 6px rgb(124 58 237 / 0.12), 0 10px 30px rgb(124 58 237 / 0.35);
   --hour-height: 64px;
+  /* Premium layer: glass, gradients, glow */
+  --radius-card: 22px;
+  --glass: 255 255 255;
+  --glass-alpha: 0.72;
+  --glass-border: 255 255 255;
+  --glass-border-alpha: 0.75;
+  --grad-primary: linear-gradient(135deg, #9F7AFA 0%, #7C3AED 48%, #5B21B6 100%);
+  --grad-hero: radial-gradient(120% 90% at 0% 0%, #A78BFA 0%, transparent 55%),
+    radial-gradient(90% 80% at 100% 10%, #E879F9 0%, transparent 50%),
+    radial-gradient(120% 120% at 50% 100%, #4C1D95 0%, transparent 60%), linear-gradient(160deg, #7C3AED, #3B0F8C);
+  --grad-text: linear-gradient(90deg, #7C3AED, #C026D3);
+  --orb-1: 167 139 250;
+  --orb-2: 232 121 249;
+  --orb-3: 251 191 36;
+  --orb-alpha: 0.28;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(30 27 75 / 0.05), 0 8px 24px -8px rgb(91 33 182 / 0.18);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 2px 4px rgb(30 27 75 / 0.06), 0 18px 40px -12px rgb(91 33 182 / 0.32);
+  --shadow-btn: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 8px 20px -6px rgb(124 58 237 / 0.55);
+
   color-scheme: light;
 }
 
@@ -47,6 +66,15 @@
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 20px rgb(0 0 0 / 0.25);
     --shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.5);
     --shadow-glow: 0 0 0 6px rgb(139 92 246 / 0.18), 0 0 40px rgb(139 92 246 / 0.55);
+    --glass: 30 24 64;
+    --glass-alpha: 0.62;
+    --glass-border: 167 139 250;
+    --glass-border-alpha: 0.18;
+    --grad-text: linear-gradient(90deg, #C4B5FD, #F0ABFC);
+    --orb-alpha: 0.22;
+    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 10px 30px -10px rgb(0 0 0 / 0.6);
+    --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 20px 44px -12px rgb(124 58 237 / 0.45);
+    --shadow-btn: 0 1px 0 rgb(255 255 255 / 0.2) inset, 0 10px 26px -6px rgb(139 92 246 / 0.7);
     color-scheme: dark;
   }
 }
@@ -69,5 +97,14 @@
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 20px rgb(0 0 0 / 0.25);
   --shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.5);
   --shadow-glow: 0 0 0 6px rgb(139 92 246 / 0.18), 0 0 40px rgb(139 92 246 / 0.55);
+  --glass: 30 24 64;
+  --glass-alpha: 0.62;
+  --glass-border: 167 139 250;
+  --glass-border-alpha: 0.18;
+  --grad-text: linear-gradient(90deg, #C4B5FD, #F0ABFC);
+  --orb-alpha: 0.22;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 10px 30px -10px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 20px 44px -12px rgb(124 58 237 / 0.45);
+  --shadow-btn: 0 1px 0 rgb(255 255 255 / 0.2) inset, 0 10px 26px -6px rgb(139 92 246 / 0.7);
   color-scheme: dark;
 }

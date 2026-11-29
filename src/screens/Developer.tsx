@@ -100,32 +100,32 @@ export function Developer() {
   return (
     <div className="space-y-4 pb-6">
       <header
-        className={`relative overflow-hidden rounded-sheet p-5 text-white shadow-glow ${ART.creator ? 'min-h-[420px] flex flex-col justify-end' : ''}`}
-        style={{
-          background: ART.creator
-            ? `linear-gradient(to bottom, rgba(30,27,75,0) 35%, rgba(30,27,75,.92) 78%), url(${ART.creator}) center top / cover`
-            : 'linear-gradient(135deg, #4C1D95, #1E1B4B)'
-        }}
+        className={`relative overflow-hidden rounded-sheet shadow-lift ${ART.creator ? 'text-text' : 'p-5 text-white'}`}
+        style={ART.creator ? { aspectRatio: '768 / 1376', maxHeight: '78vh', background: `url(${ART.creator}) center top / cover` } : { background: 'linear-gradient(135deg, #4C1D95, #1E1B4B)' }}
       >
-        <p className="flex items-center gap-2 text-[13px] font-medium text-violet-200">
-          <Code2 size={16} aria-hidden /> Creator
-        </p>
-        <h1 className="mt-1 text-[30px] font-semibold">{DEVELOPER.name}</h1>
-        <p className="text-violet-200">{DEVELOPER.role}</p>
-        <dl className="mt-4 grid grid-cols-3 gap-2 text-[13px]">
+        <div className={ART.creator ? 'absolute inset-x-0 bottom-0 p-5' : ''} style={ART.creator ? { background: 'linear-gradient(to top, rgb(var(--bg) / 0.92) 55%, rgb(var(--bg) / 0))' } : undefined}>
+          <p className="eyebrow flex items-center gap-2 !text-primary">
+            <Code2 size={14} aria-hidden /> Creator
+          </p>
+          <h1 className="mt-1 text-[32px] font-semibold tracking-tight">
+            <span className={ART.creator ? 'text-gradient' : ''}>{DEVELOPER.name}</span>
+          </h1>
+          <p className={ART.creator ? 'text-muted' : 'text-violet-200'}>{DEVELOPER.role}</p>
+          <dl className="mt-4 grid grid-cols-3 gap-2 text-[13px]">
           <div>
-            <dt className="text-violet-300">Version</dt>
+            <dt className={ART.creator ? 'text-muted' : 'text-violet-300'}>Version</dt>
             <dd className="font-medium tabular">v{APP.version}</dd>
           </div>
           <div>
-            <dt className="text-violet-300">Data</dt>
+            <dt className={ART.creator ? 'text-muted' : 'text-violet-300'}>Data</dt>
             <dd className="font-medium tabular">v{DATA_VERSION}</dd>
           </div>
           <div>
-            <dt className="text-violet-300">Built</dt>
+            <dt className={ART.creator ? 'text-muted' : 'text-violet-300'}>Built</dt>
             <dd className="font-medium tabular">{BUILD_TIME === 'dev' ? 'dev' : format(new Date(BUILD_TIME), 'MMM d, HH:mm')}</dd>
           </div>
         </dl>
+        </div>
       </header>
 
       <Card title="About the creators" icon={<Heart size={18} className="text-now" aria-hidden />}>
@@ -148,7 +148,7 @@ export function Developer() {
             <ExternalLink size={16} /> Live site
           </a>
         </div>
-        <p className="mt-3 text-[13px] text-muted">Built with Vite, React, TypeScript, Tailwind, Framer Motion, Zustand, date-fns and the Web Speech API. No image files — everything is drawn with CSS and SVG.</p>
+        <p className="mt-3 text-[13px] text-muted">Built with Vite, React, TypeScript, Tailwind, Framer Motion, Zustand, date-fns and the Web Speech API. Artwork by K&amp;A Studios; everything else is drawn with CSS and SVG.</p>
       </Card>
 
       <Card title="Parser playground" icon={<Beaker size={18} className="text-primary" aria-hidden />}>

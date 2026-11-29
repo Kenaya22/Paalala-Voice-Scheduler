@@ -7,7 +7,7 @@ import { useUI } from '../store/ui';
  * Hold to talk, or tap once (it stops by itself when you pause).
  * Space/Enter work on desktop.
  */
-export function MicButton({ size = 'lg' }: { size?: 'lg' | 'sm' }) {
+export function MicButton({ size = 'lg', light = false }: { size?: 'lg' | 'sm'; light?: boolean }) {
   const { listening, start, stop, supported } = useVoice();
   const showToast = useUI((s) => s.showToast);
   const downAt = useRef(0);
@@ -36,6 +36,7 @@ export function MicButton({ size = 'lg' }: { size?: 'lg' | 'sm' }) {
           <span className="mic-ring" />
           <span className="mic-ring" />
           <span className="mic-ring" />
+          <span className="mic-spin z-20" aria-hidden />
         </>
       )}
       <button
@@ -54,7 +55,7 @@ export function MicButton({ size = 'lg' }: { size?: 'lg' | 'sm' }) {
         onContextMenu={(e) => e.preventDefault()}
         aria-pressed={listening}
         aria-label={listening ? 'Stop listening' : 'Hold or tap to speak'}
-        className={`relative z-10 flex ${dim} touch-none select-none items-center justify-center rounded-full bg-primary text-on-primary shadow-glow transition-transform active:scale-95`}
+        className={`mic-core ${light ? 'on-light' : 'text-white'} relative z-10 flex ${dim} touch-none select-none items-center justify-center rounded-full transition-transform hover:scale-[1.04] active:scale-95`}
       >
         {listening ? <Square size={big ? 30 : 18} fill="currentColor" /> : <Mic size={big ? 40 : 22} />}
       </button>
