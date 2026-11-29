@@ -11,6 +11,8 @@ import { allStatuses, rangeDates, totalSpent } from '../logic/budget';
 import { durationText, fmtTime, dayLabel } from '../logic/format';
 import { formatPeso, categoryLabel } from '../voice/parser/money';
 import { MicButton } from '../components/MicButton';
+import { Avatar } from '../components/Avatar';
+import { useAccount } from '../auth/account';
 import { AnswerCard } from '../components/Overlays';
 import { Bar } from './Budget';
 import { TypeIcon } from '../components/TypeIcon';
@@ -47,6 +49,7 @@ export function Home() {
   const { listening, supported } = useVoice();
   const tl = settings.lang === 'fil-PH';
   const today = startOfDay(now);
+  const profile = useAccount((s) => (s.signedIn ? s.profile : null));
 
   const next = useMemo(() => nextUp(items, now), [items, now]);
   const todayOpen = useMemo(() => occurrencesOn(items, today).filter((o) => !o.done).length, [items, today.getTime()]);
@@ -60,11 +63,14 @@ export function Home() {
 
   return (
     <div className="space-y-5">
-      <header>
-        <p className="flex items-center gap-2 text-[14px] font-medium text-muted">
+      <header className="relative">
+        <button className="absolute right-0 top-0 rounded-full" onClick={() => set({ tab: 'account' })} aria-label="Account">
+          <Avatar name={profile?.name ?? 'Guest'} photo={profile?.photo} size={46} ring />
+        </button>
+        <p className="flex items-center gap-2 pr-14 text-[14px] font-medium text-muted">
           <GreetIcon size={16} aria-hidden /> {format(now, 'EEEE, MMM d')} · <span className="tabular">{fmtTime(now)}</span>
         </p>
-        <h1 className="mt-1 text-[30px] font-semibold leading-tight tracking-tight md:text-[40px]">
+        <h1 className="mt-1 pr-14 text-[30px] font-semibold leading-tight tracking-tight md:text-[40px]">
           {greet}
           {settings.name ? (
             <>

@@ -13,6 +13,7 @@
     "package": "npm run build && npm run build:single && cp dist-single/paalala.html dist/paalala.html && cd dist && zip -qr ../paalala-app.zip ."
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "date-fns": "^3.6.0",
     "framer-motion": "^11.18.2",
     "lucide-react": "^1.83.0",

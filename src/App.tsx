@@ -18,6 +18,10 @@ import { Splash } from './screens/Splash';
 import { ICON } from './config';
 import { MoneyPreview, ExpenseSheet } from './components/MoneySheets';
 import { Onboarding } from './screens/Onboarding';
+import { Auth } from './screens/Auth';
+import { Account } from './screens/Account';
+import { useAccount } from './auth/account';
+import { Avatar } from './components/Avatar';
 import { CommandDock } from './components/CommandDock';
 import { PreviewCard } from './components/PreviewCard';
 import { ItemSheet } from './components/ItemSheet';
@@ -42,7 +46,7 @@ const BOTTOM: { id: Tab; label: string; icon: typeof HomeIcon }[] = [
   { id: 'budget', label: 'Budget', icon: Wallet },
   { id: 'more', label: 'More', icon: MoreHorizontal }
 ];
-const IN_MORE: Tab[] = ['more', 'calendar', 'history', 'settings', 'developer'];
+const IN_MORE: Tab[] = ['more', 'calendar', 'history', 'settings', 'developer', 'account'];
 
 /** Loading page: at least ~1.2 s on start, and again when asked from the Developer page. */
 function useSplash() {
@@ -88,6 +92,10 @@ export default function App() {
   useTheme();
   useReminderEngine();
   const onboarded = useData((s) => s.onboarded);
+  const signedIn = useAccount((s) => s.signedIn);
+  const guest = useAccount((s) => s.guest);
+  const profile = useAccount((s) => s.profile);
+  const needsAuth = !signedIn && !guest;
   const tab = useUI((s) => s.tab);
   const set = useUI((s) => s.set);
   const reduce = useReducedMotion();
@@ -116,7 +124,8 @@ export default function App() {
     history: <History />,
     settings: <Settings />,
     developer: <Developer />,
-    more: <More />
+    more: <More />,
+    account: <Account />
   }[tab];
 
   return (
@@ -124,7 +133,9 @@ export default function App() {
       <div className="app-bg" aria-hidden>
         <i />
       </div>
-      {!onboarded ? (
+      {needsAuth ? (
+        <Auth />
+      ) : !onboarded ? (
         <Onboarding />
       ) : (
         <div className="mx-auto flex min-h-[100dvh] max-w-5xl">
@@ -152,7 +163,13 @@ export default function App() {
                   </button>
                 );
               })}
-              <p className="mt-auto px-3 pb-1 text-[12px] text-muted">by K&amp;A Studios</p>
+              <button className="btn mt-auto justify-start !px-2 text-left hover:bg-primary/10" onClick={() => set({ tab: 'account' })} aria-label="Account">
+                <Avatar name={profile?.name ?? 'Guest'} photo={profile?.photo} size={36} />
+                <span className="min-w-0">
+                  <span className="block truncate text-[14px] font-medium">{profile && signedIn ? profile.name : 'Guest'}</span>
+                  <span className="block text-[12px] text-muted">by K&amp;A Studios</span>
+                </span>
+              </button>
             </div>
           </nav>
 

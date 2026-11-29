@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { Parsed } from '../voice/parser/intent';
 import type { Expense } from '../types';
 
-export type Tab = 'home' | 'today' | 'calendar' | 'tasks' | 'budget' | 'history' | 'settings' | 'developer' | 'more';
+export type Tab = 'home' | 'today' | 'calendar' | 'tasks' | 'budget' | 'history' | 'settings' | 'developer' | 'more' | 'account';
 
 export interface Toast {
   id: number;
